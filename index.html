@@ -1091,10 +1091,11 @@ const GUIDES = [
   {sec:'streaming',name:'유튜브 뮤비 스밍 가이드',desc:'기립 FILM 조회수 스트리밍 방법',imgs:['guide-youtube-mv-1','guide-youtube-mv-2'],url:'https://x.com/BIGBANG_STREAM/status/2125504000120484256'},
   {sec:'streaming',name:'뮤직웨이브 가이드',desc:'멜론 뮤직웨이브 입장 방법',imgs:['guide-musicwave'],url:'https://x.com/BIGBANG_STREAM/status/2121843468322644340'},
   {sec:'streaming',name:'플랫폼별 음원사용 가이드',desc:'쇼츠 · 릴스 · 틱톡 음원 사용',imgs:['guide-platform-shorts','guide-platform-reels','guide-platform-tiktok']},
-  {sec:'download',name:'멜론 다운로드 가이드',desc:'개별곡 다운로드 방법',imgs:['guide-melon-download'],url:'https://x.com/BIGBANG_STREAM/status/2123650042313482604'},
+  {sec:'download',name:'멜론 다운로드 가이드',desc:'개별곡 다운로드 방법',imgs:['guide-melon-download-1','guide-melon-download-2','guide-melon-download-3'],url:'https://x.com/BIGBANG_STREAM/status/2123650042313482604'},
   {sec:'download',name:'카카오뮤직 탈퇴/다운 가이드',desc:'탈퇴 후 재가입 · 다운로드 안내',imgs:['guide-kakaomusic-1','guide-kakaomusic-2','guide-kakaomusic-3','guide-kakaomusic-4','guide-kakaomusic-5'],url:'https://x.com/BIGBANG_STREAM/status/2125545400258138403'},
   {sec:'download',name:'지니 아이디 기부 가이드',desc:'매월 계정 3개씩 기부하기',imgs:['guide-genie-donate-1','guide-genie-donate-2','guide-genie-donate-x']},
   {sec:'vote',name:'음방 재화모으기 가이드',desc:'음악방송 투표 재화 모으기',imgs:['guide-vote-resource']},
+  {sec:'vote',name:'음악중심 뮤빗 아이디 수집 안내',desc:'뮤빗 공동계정 제출 안내',imgs:['guide-mubeat-account']},
   {sec:'vote',name:'음중 사전 투표 가이드',desc:'쇼! 음악중심 사전 투표',imgs:['guide-musiccore-pre']},
   {sec:'vote',name:'음중 실시간 투표 가이드',desc:'쇼! 음악중심 실시간 투표',imgs:['guide-musiccore-live']},
   {sec:'vote',name:'아이돌챔프 투표 가이드',desc:'쇼챔피언 글로벌 사전 투표',imgs:['guide-idolchamp-vote']},
@@ -1875,8 +1876,8 @@ document.getElementById('albumSearch').addEventListener('input', e=>renderAlbums
    갱신한다. (예전 covers/ 폴백은 엑박으로 고정되는 원인이었음)
    guide-data를 재생성하면 GUIDE_DATA_VERSION을 꼭 올려야
    브라우저 캐시에 남은 옛 파일과 섞이지 않는다. */
-const GUIDE_DATA_VERSION = '20261220-3';
-const GUIDE_DATA_FILES = ['guide-data-1.js','guide-data-2.js','guide-data-3.js','guide-data-4.js','guide-data-5.js','guide-data-6.js','guide-data-7.js','guide-data-8.js','guide-data-9.js','guide-data-10.js','guide-data-11.js','guide-data-12.js'];
+const GUIDE_DATA_VERSION = '20261220-4';
+const GUIDE_DATA_FILES = ['guide-data-1.js','guide-data-2.js','guide-data-3.js','guide-data-4.js','guide-data-5.js','guide-data-6.js','guide-data-7.js','guide-data-8.js','guide-data-9.js','guide-data-10.js','guide-data-11.js','guide-data-12.js','guide-data-13.js'];
 const GUIDE_PLACEHOLDER = 'data:image/gif;base64,R0lGODlhAQABAAAAACw=';
 let guideDataPromise = null;
 let openGuideIdx = null;
@@ -1895,7 +1896,7 @@ function refreshGuideModal(){
   });
 }
 function loadGuideData(){
-  if(window.GUIDE_IMAGES && Object.keys(window.GUIDE_IMAGES).length >= 27) return Promise.resolve();
+  if(window.GUIDE_IMAGES && Object.keys(window.GUIDE_IMAGES).length >= 30) return Promise.resolve();
   if(guideDataPromise) return guideDataPromise;
   guideDataPromise = Promise.all(GUIDE_DATA_FILES.map(src => new Promise(resolve => {
     const el = document.createElement('script');
