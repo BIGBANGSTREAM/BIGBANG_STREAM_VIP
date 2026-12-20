@@ -1528,8 +1528,14 @@ function lineChart(series, invert, isCount){
   });
   const pillKey=new Set(placed.map(c=>c.si+':'+c.i));
   series.forEach((s,si)=>{
-    const pts=s.points.map((p,i)=>p[1]==null?null:x(i).toFixed(1)+','+y(p[1]).toFixed(1)).filter(Boolean);
-    if(pts.length>1) svg+='<polyline fill="none" stroke="'+s.color+'" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" points="'+pts.join(' ')+'"/>';
+    /* 기록 없는 구간은 선을 끊어 이어진 것처럼 보이지 않게 */
+    let seg=[];
+    const flush=()=>{ if(seg.length>1) svg+='<polyline fill="none" stroke="'+s.color+'" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" points="'+seg.join(' ')+'"/>'; seg=[]; };
+    s.points.forEach((p,i)=>{
+      if(p[1]==null){ flush(); return; }
+      seg.push(x(i).toFixed(1)+','+y(p[1]).toFixed(1));
+    });
+    flush();
     s.points.forEach((p,i)=>{
       if(p[1]==null||pillKey.has(si+':'+i)) return;
       svg+='<circle cx="'+x(i).toFixed(1)+'" cy="'+y(p[1]).toFixed(1)+'" r="2.2" fill="'+s.color+'"><title>'+p[0]+' '+p[1]+'</title></circle>';
@@ -1561,7 +1567,7 @@ function summaryBox(name,color,points,isCount,emptyText){
   return '<div class="box"><div class="name"><span class="bar" style="background:'+color+'"></span>'+name+'</div><div class="detail">최고 '+Math.min(...vals)+'위 · 최신 '+latest+'위<br>구간 내 '+vals.length+'건 · 10위권 '+top10+'건</div></div>';
 }
 function trendChange(cur,prev,isCount){
-  if(cur==null||prev==null) return "";
+  if(typeof cur!=="number"||typeof prev!=="number") return "";
   const d=isCount?cur-prev:prev-cur;
   if(d>0) return ' <span class="up chg">▲'+Math.abs(d).toLocaleString()+"</span>";
   if(d<0) return ' <span class="down chg">▼'+Math.abs(d).toLocaleString()+"</span>";
@@ -1593,12 +1599,12 @@ const CIRCLE_ROWS=[
       ["46주",null,null,60,3912288],["47주",53,4095645,60,3810155],["48주",5,12030297,53,4109690],
       ["49주",11,7658306,63,3719497],["50주",19,6407108,68,3345117]
     ];
-/* 서클 구성 차트: 확인된 기록만 (기립 48·50주차, 49주차와 BiiiG는 기록 없음) */
+/* 서클 구성 차트: 공식 확인 기록 (기립 48~50주차, BiiiG 스트리밍 49~50주차, 나머지 BiiiG 50주차 차트아웃) */
 const CIRCLE_COMPONENTS={
-  circleStreaming:{label:"스트리밍",rows:[["48주",16,null],["49주",null,null],["50주",21,null]]},
-  circleDownload:{label:"다운로드",rows:[["48주",2,null],["49주",null,null],["50주",11,null]]},
-  circleBgm:{label:"BGM",rows:[["48주",2,null],["49주",null,null],["50주",64,null]]},
-  circleVColoring:{label:"V컬러링",rows:[["48주",2,null],["49주",null,null],["50주",14,null]]}
+  circleStreaming:{label:"스트리밍",rows:[["48주",16,null],["49주",17,60],["50주",21,66]],note:"BiiiG는 49주차부터 기록이 있어요"},
+  circleDownload:{label:"다운로드",rows:[["48주",2,null],["49주",8,null],["50주",11,"out"]],note:"BiiiG는 50주차 TOP200 차트아웃"},
+  circleBgm:{label:"BGM",rows:[["48주",2,null],["49주",54,null],["50주",64,"out"]],note:"BiiiG는 50주차 TOP200 차트아웃"},
+  circleVColoring:{label:"V컬러링",rows:[["48주",2,null],["49주",6,null],["50주",14,"out"]],note:"BiiiG는 50주차 TOP100 차트아웃"}
 };
 function circleTableHtml(typeKey){
   const isDigital=typeKey==="circleDigital";
@@ -1606,6 +1612,7 @@ function circleTableHtml(typeKey){
     ? CIRCLE_ROWS.map(r=>[r[0],r[1],r[2],r[3],r[4]])
     : CIRCLE_COMPONENTS[typeKey].rows.map(r=>[r[0],r[1],null,r[2],null]);
   const cell=(rank,score,prevRank)=>{
+    if(rank==="out") return '<span style="color:var(--faint);font-weight:600">차트아웃</span>';
     if(rank==null) return '<span style="color:var(--faint);font-weight:600">기록 없음</span>';
     return "<b>"+rank+"위</b>"+trendChange(rank,prevRank,false)
       +(isDigital&&score!=null?'<br><small style="color:var(--faint);font-weight:600">'+score.toLocaleString()+"</small>":"");
@@ -1659,8 +1666,8 @@ function renderTrend(){
     }else{
       const comp=CIRCLE_COMPONENTS[selType];
       period.textContent="48~50주차 · 주간 · 확인된 기록만";
-      draw(comp.rows.map(r=>[r[0],r[1]]), comp.rows.map(r=>[r[0],r[2]]), true, false, circleTableHtml(selType), "기록 없음");
-      note.textContent="출처: 서클차트 공식 "+comp.label+"차트 주간 순위 (최신 50주차 12/6~12/12) · 49주차와 BiiiG는 기록 없음 · 다음 발표 12/24";
+      draw(comp.rows.map(r=>[r[0],typeof r[1]==="number"?r[1]:null]), comp.rows.map(r=>[r[0],typeof r[2]==="number"?r[2]:null]), true, false, circleTableHtml(selType), "기록 없음");
+      note.textContent="출처: 서클차트 공식 "+comp.label+"차트 주간 순위 (최신 50주차 12/6~12/12) · "+comp.note+" · 다음 발표 12/24";
     }
     return;
   }
