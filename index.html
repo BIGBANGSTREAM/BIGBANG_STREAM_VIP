@@ -63,6 +63,9 @@
   .todo-body{flex:1;min-width:0}
   .todo-name{font-weight:700;font-size:13.5px}
   .todo-desc{font-size:12px;color:var(--sub);margin-top:1px}
+  .todo-goal{font-size:11.5px;color:#55554f;font-weight:700;margin-top:4px;font-variant-numeric:tabular-nums}
+  .todo-goalbar{height:4px;border-radius:99px;background:var(--muted-bg);overflow:hidden;margin-top:5px;max-width:280px}
+  .todo-goalbar i{display:block;height:100%;background:var(--black);border-radius:99px;transition:width .3s ease}
   .todo-item.done .todo-name{color:var(--faint);text-decoration:line-through}
   .quicklinks{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
   .quicklink{display:flex;align-items:center;justify-content:space-between;gap:8px;background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:14px 16px;font-weight:800;font-size:13.5px;color:var(--black)}
@@ -1200,6 +1203,17 @@ document.getElementById('headerDate').textContent =
    API 키 없이 유튜브 영상 페이지를 fetch해 viewCount 파싱을 시도하고,
    CORS 등으로 막히면 확인된 고정 수치(2026.12.19 기준 11,899,118회)를 그대로 둔다. */
 const MV_VIDEO_ID = '4EFxXjiWDOM';
+const MV_VIEW_GOAL = 12000000;
+let mvViewState = {count:11899118, basis:'2026.12.19 기준'};
+function mvGoalHtml(){
+  const count = mvViewState.count;
+  const remaining = Math.max(0, MV_VIEW_GOAL - count);
+  const pct = Math.min(100, count / MV_VIEW_GOAL * 100);
+  const label = remaining > 0
+    ? `현재 ${count.toLocaleString('ko-KR')}회 (${mvViewState.basis}) · 목표 1,200만회까지 ${remaining.toLocaleString('ko-KR')}회`
+    : `현재 ${count.toLocaleString('ko-KR')}회 (${mvViewState.basis}) · 목표 1,200만회 달성!`;
+  return `<div class="todo-goal" id="todoMvGoal">${label}</div><div class="todo-goalbar" aria-hidden="true"><i style="width:${pct.toFixed(2)}%"></i></div>`;
+}
 async function loadMvViews(){
   try{
     const res = await fetch('https://www.youtube.com/watch?v=' + MV_VIDEO_ID, {credentials:'omit'});
@@ -1210,6 +1224,9 @@ async function loadMvViews(){
     const n = Number(m[1].replace(/,/g,''));
     if(!Number.isFinite(n) || n <= 0) throw new Error('bad viewCount');
     const formatted = n.toLocaleString('ko-KR');
+    mvViewState = {count:n, basis:'실시간'};
+    const todoGoal = document.getElementById('todoMvGoalWrap');
+    if(todoGoal) todoGoal.innerHTML = mvGoalHtml();
     document.getElementById('mvViewCount').textContent = formatted;
     document.getElementById('mvViewBasis').textContent = '(실시간)';
     document.getElementById('cumMvViews').textContent = formatted;
@@ -1233,7 +1250,7 @@ function renderTodos(){
       <button class="check" onclick="toggleTodo('${t.id}')" aria-pressed="${todoDone[t.id]?'true':'false'}" aria-label="${t.name} 완료 체크">
         <svg viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5l5 5L20 6.5"/></svg>
       </button>
-      <div class="todo-body"><div class="todo-name">${t.name}</div><div class="todo-desc">${t.desc}</div></div>
+      <div class="todo-body"><div class="todo-name">${t.name}</div><div class="todo-desc">${t.desc}</div>${t.id==='youtube' ? `<div id="todoMvGoalWrap">${mvGoalHtml()}</div>` : ''}</div>
       <a class="go" href="${t.url}" target="_blank" rel="noopener">하러 가기</a>
     </div>`).join('');
   const done = list.filter(t=>todoDone[t.id]).length;
