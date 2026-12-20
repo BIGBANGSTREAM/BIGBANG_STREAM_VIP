@@ -311,6 +311,17 @@
   .graph-box .summary{gap:10px;margin:14px 0 18px}
   .graph-box .summary .box{padding:14px 16px}
   .graph-box #trendGraph{padding:6px 0 2px}
+  /* 추이 히트맵 스트립 (이세계차트식 한눈 보기, 순위 구간별 농도) */
+  .heat{margin-top:14px}
+  .heat-row{display:flex;align-items:center;gap:8px;margin-top:6px}
+  .heat-name{flex:none;width:38px;font-size:11px;font-weight:800;color:var(--sub)}
+  .heat-cells{display:flex;gap:2px;flex:1}
+  .heat-cell{flex:1;height:14px;border-radius:3px;background:#efefec}
+  .heat-cap{font-size:10.5px;color:var(--faint);font-weight:600;margin-top:6px}
+  .todo-note{font-size:11.5px;color:var(--faint);font-weight:600;margin-top:10px}
+  .todo-note.done{color:var(--black);font-weight:800}
+  .foot-share{margin-top:18px;border:1px solid #e2e2de;background:#fff;border-radius:999px;padding:9px 16px;font:inherit;font-size:12.5px;font-weight:800;color:#3d3d3a;cursor:pointer}
+  .foot-share:hover{background:#141414;color:#fff;border-color:#141414}
   .graph-box .scrollbox{margin-top:18px}
   .graph-box .basis{margin-top:16px}
   @media (max-width:480px){.graph-box{padding:20px 12px 18px}}
@@ -774,6 +785,7 @@
       </div>
       <div class="progbar"><i id="progFill"></i></div>
       <div id="todoList"></div>
+      <div class="todo-note" id="todoNote"></div>
     </div>
 
     <div class="quicklinks">
@@ -901,6 +913,7 @@
         </div>
         <div class="summary" id="trendSummary"></div>
         <div id="trendGraph"><p class="basis">불러오는 중…</p></div>
+        <div id="trendHeat"></div>
         <div id="trendTable"></div>
         <p class="basis" id="trendNote">출처: 가이섬 추이 자료 · 확인 안 되는 시간대는 비워 둬요.</p>
       </div>
@@ -1033,6 +1046,7 @@
     <div class="foot-desc">BIGBANG STREAM 빅뱅 총공팀이 운영하는 서포트 사이트입니다.</div>
     <div class="foot-mail-line">E-mail : <a class="foot-mail" href="mailto:bbmusicattack@gmail.com">bbmusicattack@gmail.com</a></div>
     <div class="foot-copy">Copyright 빅뱅총공팀 1기 All rights reserved. (Krill_rice)</div>
+    <button type="button" class="foot-share" id="shareBtn">사이트 링크 공유하기</button>
     <div class="foot-sns">
       <a href="https://x.com/BIGBANG_STREAM" target="_blank" rel="noopener" aria-label="X 빅뱅 총공팀" title="X">
         <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18.9 2H22l-6.8 7.8L23.2 22h-6.3l-4.9-6.4L6.4 22H3.3l7.3-8.3L2.8 2h6.4l4.4 5.9L18.9 2zm-1.1 18h1.7L8.1 3.9H6.3L17.8 20z"/></svg>
@@ -1259,6 +1273,10 @@ function renderTodos(){
     </div>`).join('');
   const done = list.filter(t=>todoDone[t.id]).length;
   document.getElementById('todoProg').textContent = done + '/' + list.length + ' 완료';
+  const note=document.getElementById('todoNote');
+  if(note){ const all=list.length&&done===list.length;
+    note.textContent = all ? '오늘 투두 완료! 내일 자정에 초기화돼요' : '남은 '+(list.length-done)+'개 · 매일 자정에 초기화돼요';
+    note.classList.toggle('done', !!all); }
   document.getElementById('progFill').style.width = (list.length?done/list.length*100:0) + '%';
 }
 function toggleTodo(id){
@@ -1759,6 +1777,15 @@ function globalkTableHtml(rows,head){
   }
   return '<div class="scrollbox"><table><thead><tr><th>'+head+'</th><th class="r">BIGBANG 아티스트 순위</th></tr></thead><tbody>'+body.join("")+"</tbody></table></div>";
 }
+function heatmapHtml(rows){ /* rows: [이름, 색, points] — 순위 구간 농도 스트립 */
+  const cellBg=(v,color)=> v==null ? '#efefec'
+    : color + (v<=10?'':v<=20?'cc':v<=50?'80':v<=100?'4d':'2e');
+  const body=rows.filter(r=>r[2].length>=4).map(r=>
+    '<div class="heat-row"><span class="heat-name">'+r[0]+'</span><div class="heat-cells">'
+    + r[2].map(pt=>'<span class="heat-cell" style="background:'+cellBg(pt[1],r[1])+'" title="'+pt[0]+' '+(pt[1]==null?'차트아웃':pt[1]+'위')+'"></span>').join('')
+    + '</div></div>').join('');
+  return body ? '<div class="heat">'+body+'<div class="heat-cap">진할수록 높은 순위예요 (10위권 가장 진하게)</div></div>' : '';
+}
 function renderTrend(){
   const title=document.getElementById("trendTitle"), period=document.getElementById("trendPeriod");
   const graph=document.getElementById("trendGraph"), note=document.getElementById("trendNote"),
@@ -1769,6 +1796,7 @@ function renderTrend(){
     const series=[{color:"#e03131",points:gPts},{color:"#1971c2",points:bPts}];
     summary.innerHTML=summaryBox("기립 (GiiiRIP)","#e03131",gPts,isCount,emptyText)+summaryBox("BiiiG","#1971c2",bPts,isCount,emptyText);
     graph.innerHTML=lineChart(series,invert,isCount);
+    document.getElementById("trendHeat").innerHTML=isCount?'':heatmapHtml([["기립","#e03131",gPts],["BiiiG","#1971c2",bPts]]);
     tableBox.innerHTML=tableHtml||trendTableHtml(gPts,bPts,isCount);
   };
   const legend=document.getElementById("trendLegend");
@@ -1789,6 +1817,7 @@ function renderTrend(){
     summary.innerHTML=summaryBox("BIGBANG","#111",pts,false)
       +'<div class="box"><div class="name"><span class="bar" style="background:#111"></span>기록</div><div class="detail">'+conf.info+'<br>멜론·TME·LINE MUSIC 통합</div></div>';
     graph.innerHTML=lineChart([{color:"#111",points:pts}],true,false);
+    document.getElementById("trendHeat").innerHTML=heatmapHtml([["BIGBANG","#111111",pts]]);
     tableBox.innerHTML=globalkTableHtml(conf.rows,conf.head);
     note.textContent=conf.note;
     return;
@@ -2225,6 +2254,24 @@ noticeForm.addEventListener('submit',e=>{
   renderNotices();
 });
 renderNotices();
+
+/* ---------- 사이트 공유 (링크 복사/공유 시트) ---------- */
+(function(){
+  const btn=document.getElementById('shareBtn'); if(!btn) return;
+  btn.addEventListener('click', async ()=>{
+    const url='https://bigbangstream.github.io/BIGBANG_STREAM_VIP/';
+    const data={title:'BIGBANG STREAM 빅뱅 총공팀', text:'빅뱅 총공팀 서포트 사이트', url};
+    try{
+      if(navigator.share){ await navigator.share(data); return; }
+      throw new Error('no-share');
+    }catch(e){
+      if(e && e.name==='AbortError') return;
+      try{ await navigator.clipboard.writeText(url);
+        btn.textContent='링크 복사 완료'; setTimeout(()=>btn.textContent='사이트 링크 공유하기',2000);
+      }catch(_){ btn.textContent=url; }
+    }
+  });
+})();
 </script>
 </body>
 </html>
