@@ -356,10 +356,12 @@
   .guide-wide{margin-top:10px}
   .guide-wide .guide-img{aspect-ratio:auto;height:110px}
   /* 공지 */
-  .notice-item{display:flex;gap:12px;align-items:baseline;padding:15px 2px;border-top:1px solid var(--line)}
+  .notice-item{display:flex;gap:12px;align-items:baseline;width:100%;padding:15px 6px;border:none;border-top:1px solid var(--line);background:none;font:inherit;color:inherit;text-align:left;text-decoration:none;cursor:pointer}
   .notice-item:first-child{border-top:none;padding-top:2px}
+  .notice-item:active{background:#f4f4f2}
   .notice-date{flex:none;font-size:11.5px;color:var(--faint);font-weight:700;font-variant-numeric:tabular-nums}
-  .notice-title{font-weight:700;font-size:13.5px}
+  .notice-title{flex:1;font-weight:700;font-size:13.5px}
+  .notice-arrow{flex:none;color:var(--faint);font-weight:800}
   .notice-pin{font-size:10.5px;font-weight:800;color:#55554f;background:var(--yellow-soft);border-radius:6px;padding:2px 6px;margin-right:6px}
   footer.site-footer{display:block !important;visibility:visible !important;opacity:1 !important;position:relative;z-index:1;clear:both;width:100%;margin-top:48px;padding:36px 20px calc(112px + env(safe-area-inset-bottom));background:#f4f4f2;text-align:left;font-size:clamp(10px,2.85vw,12px);color:#6b6b66;line-height:1.9;letter-spacing:-.03em}
   .foot-in{max-width:560px;margin:0 auto}
@@ -698,7 +700,7 @@
       </div>
     </div>
 
-    <h2 class="sec">최신 공지</h2>
+    <h2 class="sec">최신 공지 <button type="button" onclick="goTab('notice')" style="float:right;border:none;background:none;font:inherit;font-size:12px;font-weight:700;color:var(--sub);cursor:pointer;padding:2px 0">전체보기 ›</button></h2>
     <div class="card" id="homeNotices"></div>
   </section>
 
@@ -909,9 +911,9 @@ const GUIDES = [
   {name:'뮤직웨이브 바로 입장',desc:'빅뱅 총공팀 뮤직웨이브 링크',url:'https://kko.to/ThbTtFFPel'},
 ];
 const NOTICES = [
-  {date:'상시',title:'헬퍼 모집 안내',pin:true},
-  {date:'2026.12.19',title:'지니 음악나누기 링크 배포 (111~120)'},
-  {date:'2026.11.20',title:'원클릭 스밍리스트 배포'},
+  {date:'상시',title:'헬퍼 모집 안내',pin:true,url:'https://x.com/bigbang_stream/status/2134198425877152038'},
+  {date:'2026.12.19',title:'지니 음악나누기 링크 배포 (111~120)',url:'https://x.com/BIGBANG_STREAM/status/2134185353229787461'},
+  {date:'2026.11.20',title:'원클릭 스밍리스트 배포',url:'https://giiirip.b12sites.com'},
 ];
 
 /* ---------- 탭 내비게이션 ---------- */
@@ -1559,17 +1561,16 @@ document.getElementById('guideGrid').innerHTML = GUIDES.map(g => `
   </a>`).join('');
 
 /* ---------- 공지 ---------- */
-const noticeHtml = NOTICES.map(n => `
-  <div class="notice-item">
-    <span class="notice-date">${n.date}</span>
+function noticeItem(n){
+  const inner = `<span class="notice-date">${n.date}</span>
     <span class="notice-title">${n.pin?'<span class="notice-pin">고정</span>':''}${n.title}</span>
-  </div>`).join('');
-document.getElementById('noticeList').innerHTML = noticeHtml;
-document.getElementById('homeNotices').innerHTML = NOTICES.slice(0,2).map(n => `
-  <div class="notice-item">
-    <span class="notice-date">${n.date}</span>
-    <span class="notice-title">${n.pin?'<span class="notice-pin">고정</span>':''}${n.title}</span>
-  </div>`).join('');
+    <span class="notice-arrow">›</span>`;
+  return n.url
+    ? `<a class="notice-item" href="${n.url}" target="_blank" rel="noopener">${inner}</a>`
+    : `<button type="button" class="notice-item" onclick="goTab('notice')">${inner}</button>`;
+}
+document.getElementById('noticeList').innerHTML = NOTICES.map(noticeItem).join('');
+document.getElementById('homeNotices').innerHTML = NOTICES.slice(0,2).map(noticeItem).join('');
 </script>
 </body>
 </html>
