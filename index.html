@@ -1066,11 +1066,10 @@ const GUIDES = [
   {sec:'streaming',name:'뮤직웨이브 가이드',desc:'멜론 뮤직웨이브 입장 방법',imgs:['guide-musicwave'],url:'https://x.com/BIGBANG_STREAM/status/2121843468322644340'},
   {sec:'streaming',name:'플랫폼별 음원사용 가이드',desc:'쇼츠 · 릴스 · 틱톡 음원 사용',imgs:['guide-platform-shorts','guide-platform-reels','guide-platform-tiktok']},
   {sec:'streaming',name:'지니 음악나누기',desc:'최신 링크 111~120 배포',url:'https://x.com/BIGBANG_STREAM/status/2134185353229787461'},
-  {sec:'streaming',name:'멜론 다운로드 가이드',desc:'개별곡 다운로드 방법',url:'https://x.com/BIGBANG_STREAM/status/2123650042313482604'},
+  {sec:'download',name:'멜론 다운로드 가이드',desc:'개별곡 다운로드 방법',imgs:['guide-melon-download'],url:'https://x.com/BIGBANG_STREAM/status/2123650042313482604'},
   {sec:'streaming',name:'뮤직웨이브 바로 입장',desc:'빅뱅 총공팀 뮤직웨이브 링크',url:'https://kko.to/ThbTtFFPel'},
   {sec:'download',name:'카카오뮤직 탈퇴/다운 가이드',desc:'탈퇴 후 재가입 · 다운로드 안내',imgs:['guide-kakaomusic-1','guide-kakaomusic-2','guide-kakaomusic-3','guide-kakaomusic-4','guide-kakaomusic-5'],url:'https://x.com/BIGBANG_STREAM/status/2125545400258138403'},
   {sec:'download',name:'지니 아이디 기부 가이드',desc:'매월 계정 3개씩 기부하기',imgs:['guide-genie-donate-1','guide-genie-donate-2','guide-genie-donate-x']},
-  {sec:'download',name:'벅스 아이디 무한생성 가이드',desc:'벅스 계정 생성 방법',imgs:['guide-bugs-id-1','guide-bugs-id-2']},
   {sec:'vote',name:'음방 재화모으기 가이드',desc:'음악방송 투표 재화 모으기',imgs:['guide-vote-resource']},
   {sec:'vote',name:'음중 사전 투표 가이드',desc:'쇼! 음악중심 사전 투표',imgs:['guide-musiccore-pre']},
   {sec:'vote',name:'음중 실시간 투표 가이드',desc:'쇼! 음악중심 실시간 투표',imgs:['guide-musiccore-live']},
@@ -1780,7 +1779,7 @@ function guideSrc(key){
   return (window.GUIDE_IMAGES && window.GUIDE_IMAGES[key]) || ('covers/' + key + '.jpg');
 }
 function loadGuideData(){
-  if(window.GUIDE_IMAGES && Object.keys(window.GUIDE_IMAGES).length >= 26) return Promise.resolve();
+  if(window.GUIDE_IMAGES && Object.keys(window.GUIDE_IMAGES).length >= 25) return Promise.resolve();
   if(guideDataPromise) return guideDataPromise;
   guideDataPromise = Promise.all(GUIDE_DATA_FILES.map(src => new Promise(resolve => {
     const el = document.createElement('script');
