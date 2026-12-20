@@ -814,7 +814,7 @@
         <h2 class="sec" style="margin-top:2px"><span id="trendTitle">멜론 TOP100 추이</span> <small id="trendPeriod">최근 24시간</small></h2>
         <div class="pillrow" id="trendPlatBtns"></div>
         <div class="pillrow types" id="trendTypeBtns"></div>
-        <div class="legend">
+        <div class="legend" id="trendLegend">
           <span><i style="background:var(--giiirip)"></i>기립</span>
           <span><i style="background:var(--biiig)"></i>BiiiG</span>
         </div>
@@ -1447,7 +1447,8 @@ const TREND_PLATFORMS = [
   { key:"flo", label:"FLO", types:[["flo","24시간"]] },
   { key:"youtube", label:"유튜브", types:[["youtubeWeekly","주간"]] },
   { key:"spotify", label:"스포티파이", types:[["spotifyDaily","한국 일간"]] },
-  { key:"circle", label:"서클", types:[["circleDigital","디지털"],["circleStreaming","스트리밍"],["circleDownload","다운로드"],["circleBgm","BGM"],["circleVColoring","V컬러링"]] }
+  { key:"circle", label:"서클", types:[["circleDigital","디지털"],["circleStreaming","스트리밍"],["circleDownload","다운로드"],["circleBgm","BGM"],["circleVColoring","V컬러링"]] },
+  { key:"globalk", label:"글로벌 K차트", types:[["globalkDaily","일간"],["globalkWeekly","주간"],["globalkMonthly","월간"]] }
 ];
 let selPlatform="melon", selType="melonTop";
 const trendData={};
@@ -1457,6 +1458,8 @@ function chartLabel(key){
   if(key==="youtubeWeekly") return "유튜브 주간";
   const circleLabels={circleDigital:"서클 디지털",circleStreaming:"서클 스트리밍",circleDownload:"서클 다운로드",circleBgm:"서클 BGM",circleVColoring:"서클 V컬러링"};
   if(circleLabels[key]) return circleLabels[key];
+  const globalkLabels={globalkDaily:"글로벌 K차트 일간",globalkWeekly:"글로벌 K차트 주간",globalkMonthly:"글로벌 K차트 월간"};
+  if(globalkLabels[key]) return globalkLabels[key];
   const c=CHART_DEFS.find(x=>x.key===key); return c?c.label:key;
 }
 function buildTrendButtons(){
@@ -1489,7 +1492,8 @@ function lineChart(series, invert, isCount){
   let svg='<svg viewBox="0 0 '+W+' '+H+'" style="width:100%;height:auto;display:block" role="img">';
   /* y축: 보기 좋은 간격의 눈금만 */
   const rawStep=(max-min)/4, mag=Math.pow(10,Math.floor(Math.log10(rawStep)));
-  const step=[1,2,2.5,5,10].map(m=>m*mag).find(v=>v>=rawStep)||10*mag;
+  let step=[1,2,2.5,5,10].map(m=>m*mag).find(v=>v>=rawStep)||10*mag;
+  if(!isCount) step=Math.max(1,step);
   for(let v=Math.ceil(min/step)*step; v<=max; v+=step){
     const label=isCount?(v>=10000?+(v/10000).toFixed(1)+'만':Math.round(v).toLocaleString()):Math.round(v)+'위';
     svg+='<line x1="'+PL+'" x2="'+(W-PR)+'" y1="'+y(v).toFixed(1)+'" y2="'+y(v).toFixed(1)+'" stroke="#ececea" stroke-dasharray="3 4"/>'
@@ -1630,6 +1634,25 @@ const YOUTUBE_ROWS=[
       ["10/15",null,null],["10/22",null,48],["10/29",null,null],["11/5",null,66],
       ["11/12",null,83],["11/19",null,null],["11/26",4,null],["12/3",6,58],["12/10",7,73]
     ];
+/* 글로벌 K차트: 멜론·TME·LINE MUSIC 통합 아티스트 차트 (곡별 순위 아님, 가이섬 미제공이라 확인된 기록만) */
+const GLOBALK_DAILY=(()=>{ // 2026.11.20~12.19, 30일 연속 일간 1위 기록
+  const rows=[], d=new Date(2026,10,20);
+  for(let i=0;i<30;i++){ rows.push([(d.getMonth()+1)+"/"+d.getDate(),1]); d.setDate(d.getDate()+1); }
+  return rows;
+})();
+const GLOBALK_WEEKLY=[
+  ["11월 4주",1,"11/23~11/29"],["12월 1주",1,"11/30~12/6"],["12월 2주",1,"12/7~12/13"]
+];
+const GLOBALK_MONTHLY=[["8월",3],["9월",1],["10월",2],["11월",1]];
+function globalkTableHtml(rows,head){
+  const body=[];
+  for(let i=rows.length-1;i>=0;i--){
+    const prev=i>0?rows[i-1][1]:null;
+    const label=rows[i][2]?rows[i][0]+' <small style="color:var(--faint);font-weight:600">'+rows[i][2]+"</small>":rows[i][0];
+    body.push("<tr><td>"+label+'</td><td class="r"><b>'+rows[i][1]+"위</b>"+trendChange(rows[i][1],prev,false)+"</td></tr>");
+  }
+  return '<div class="scrollbox"><table><thead><tr><th>'+head+'</th><th class="r">BIGBANG 아티스트 순위</th></tr></thead><tbody>'+body.join("")+"</tbody></table></div>";
+}
 function renderTrend(){
   const title=document.getElementById("trendTitle"), period=document.getElementById("trendPeriod");
   const graph=document.getElementById("trendGraph"), note=document.getElementById("trendNote"),
@@ -1642,6 +1665,28 @@ function renderTrend(){
     graph.innerHTML=lineChart(series,invert,isCount);
     tableBox.innerHTML=tableHtml||trendTableHtml(gPts,bPts,isCount);
   };
+  const legend=document.getElementById("trendLegend");
+  if(legend) legend.innerHTML=selType.startsWith("globalk")
+    ? '<span><i style="background:#111"></i>BIGBANG 아티스트</span>'
+    : '<span><i style="background:var(--giiirip)"></i>기립</span><span><i style="background:var(--biiig)"></i>BiiiG</span>';
+  if(selType.startsWith("globalk")){
+    const conf={
+      globalkDaily:{rows:GLOBALK_DAILY,head:"날짜",period:"11/20~12/19 · 일간 아티스트 순위",
+        info:"30일 연속 1위",note:"출처: 멜론 Global-K Chart 일간 아티스트 순위 · 11/20~12/19 30일 연속 1위 기록 기준이에요. 가이섬 미제공이라 확인된 기록만 표시해요."},
+      globalkWeekly:{rows:GLOBALK_WEEKLY,head:"주차",period:"11월 4주~12월 2주 · 주간 아티스트 순위",
+        info:"3주 연속 1위",note:"출처: 멜론 Global-K Chart 주간 발표 (매주 월요일 정오) · 확인된 최근 3주만 표시해요."},
+      globalkMonthly:{rows:GLOBALK_MONTHLY,head:"월",period:"8~11월 · 월간 아티스트 순위",
+        info:"9월·11월 월간 1위",note:"출처: 멜론매거진 Global-K Chart 월간 기록 · 12월은 집계 중이라 제외했어요."}
+    }[selType];
+    period.textContent=conf.period;
+    const pts=conf.rows.map(r=>[r[0],r[1]]);
+    summary.innerHTML=summaryBox("BIGBANG","#111",pts,false)
+      +'<div class="box"><div class="name"><span class="bar" style="background:#111"></span>기록</div><div class="detail">'+conf.info+'<br>멜론·TME·LINE MUSIC 통합</div></div>';
+    graph.innerHTML=lineChart([{color:"#111",points:pts}],true,false);
+    tableBox.innerHTML=globalkTableHtml(conf.rows,conf.head);
+    note.textContent=conf.note;
+    return;
+  }
   if(selType==="melonListeners"){
     period.textContent="최근 7일";
     draw(listenerRows.map(r=>[r[0],r[1]]), listenerRows.map(r=>[r[0],r[2]]), false, true);
