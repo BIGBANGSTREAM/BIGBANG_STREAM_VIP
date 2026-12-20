@@ -1938,7 +1938,7 @@ function predChips(p){
   try{ localStorage.setItem("bb-predict-chips",JSON.stringify(store)); }catch(e){}
   const mine=store[p.key]||{};
   return [0,10,20,30,40,50].map(min=>{
-    if(min<30) return `<div class="chip"><div class="m">${min}분</div><div class="v">수집 중</div></div>`;
+    if(min<30) return `<div class="chip"><div class="m">${min}분</div><div class="v">-</div></div>`;
     if(mine[min]!=null) return `<div class="chip on"><div class="m">${min}분 예측</div><div class="v">${mine[min]}위</div></div>`;
     const passed=minute>=min;
     return `<div class="chip ready"><div class="m">${min}분</div><div class="v">${passed?"-":"예정"}</div></div>`;
