@@ -930,7 +930,7 @@ const TREND_PLATFORMS = [
   { key:"flo", label:"FLO", types:[["flo","24시간"]] },
   { key:"youtube", label:"유튜브", types:[["youtubeWeekly","주간"]] },
   { key:"spotify", label:"스포티파이", types:[["spotifyDaily","한국 일간"]] },
-  { key:"circle", label:"서클", types:[["circleDigital","디지털"]] }
+  { key:"circle", label:"서클", types:[["circleDigital","디지털"],["circleStreaming","스트리밍"],["circleDownload","다운로드"],["circleBgm","BGM"],["circleVColoring","V컬러링"]] }
 ];
 let selPlatform="melon", selType="melonTop";
 const trendData={};
@@ -938,7 +938,8 @@ function chartLabel(key){
   if(key==="melonListeners") return "멜론 일간 이용자수";
   if(key==="spotifyDaily") return "스포티파이 한국 일간";
   if(key==="youtubeWeekly") return "유튜브 주간";
-  if(key==="circleDigital") return "서클 디지털";
+  const circleLabels={circleDigital:"서클 디지털",circleStreaming:"서클 스트리밍",circleDownload:"서클 다운로드",circleBgm:"서클 BGM",circleVColoring:"서클 V컬러링"};
+  if(circleLabels[key]) return circleLabels[key];
   const c=CHART_DEFS.find(x=>x.key===key); return c?c.label:key;
 }
 function buildTrendButtons(){
@@ -1032,9 +1033,9 @@ function lineChart(series, invert, isCount){
   });
   return svg+'</svg>';
 }
-function summaryBox(name,color,points,isCount){
+function summaryBox(name,color,points,isCount,emptyText){
   const vals=points.map(p=>p[1]).filter(v=>v!=null);
-  if(!vals.length) return '<div class="box"><div class="name"><span class="bar" style="background:'+color+'"></span>'+name+'</div><div class="detail">확인 중</div></div>';
+  if(!vals.length) return '<div class="box"><div class="name"><span class="bar" style="background:'+color+'"></span>'+name+'</div><div class="detail">'+(emptyText||'확인 중')+'</div></div>';
   const latest=vals[vals.length-1];
   if(isCount){
     return '<div class="box"><div class="name"><span class="bar" style="background:'+color+'"></span>'+name+'</div><div class="detail">최고 '+Math.max(...vals).toLocaleString()+' · 최신 '+latest.toLocaleString()+'<br>구간 내 '+vals.length+'건</div></div>';
@@ -1075,6 +1076,30 @@ const CIRCLE_ROWS=[
       ["46주",null,null,60,3912288],["47주",53,4095645,60,3810155],["48주",5,12030297,53,4109690],
       ["49주",11,7658306,63,3719497],["50주",19,6407108,68,3345117]
     ];
+/* 서클 구성 차트: 확인된 기록만 (기립 48·50주차, 49주차와 BiiiG는 기록 없음) */
+const CIRCLE_COMPONENTS={
+  circleStreaming:{label:"스트리밍",rows:[["48주",16,null],["49주",null,null],["50주",21,null]]},
+  circleDownload:{label:"다운로드",rows:[["48주",2,null],["49주",null,null],["50주",11,null]]},
+  circleBgm:{label:"BGM",rows:[["48주",2,null],["49주",null,null],["50주",64,null]]},
+  circleVColoring:{label:"V컬러링",rows:[["48주",2,null],["49주",null,null],["50주",14,null]]}
+};
+function circleTableHtml(typeKey){
+  const isDigital=typeKey==="circleDigital";
+  const rows=isDigital
+    ? CIRCLE_ROWS.map(r=>[r[0],r[1],r[2],r[3],r[4]])
+    : CIRCLE_COMPONENTS[typeKey].rows.map(r=>[r[0],r[1],null,r[2],null]);
+  const cell=(rank,score,prevRank)=>{
+    if(rank==null) return '<span style="color:var(--faint);font-weight:600">기록 없음</span>';
+    return "<b>"+rank+"위</b>"+trendChange(rank,prevRank,false)
+      +(isDigital&&score!=null?'<br><small style="color:var(--faint);font-weight:600">'+score.toLocaleString()+"</small>":"");
+  };
+  const body=[];
+  for(let i=rows.length-1;i>=0;i--){
+    const r=rows[i], prev=i>0?rows[i-1]:null;
+    body.push("<tr><td>"+r[0]+'</td><td class="r">'+cell(r[1],r[2],prev?prev[1]:null)+'</td><td class="r">'+cell(r[3],r[4],prev?prev[3]:null)+"</td></tr>");
+  }
+  return '<div class="scrollbox"><table><thead><tr><th>주차</th><th class="r">기립 (GiiiRIP)</th><th class="r">BiiiG</th></tr></thead><tbody>'+body.join("")+"</tbody></table></div>";
+}
 const YOUTUBE_ROWS=[
       ["8/20",null,3],["8/27",null,1],["9/3",null,1],["9/10",null,8],
       ["9/17",null,null],["9/24",null,null],["10/1",null,null],["10/8",null,null],
@@ -1087,11 +1112,11 @@ function renderTrend(){
         summary=document.getElementById("trendSummary"), tableBox=document.getElementById("trendTable");
   title.textContent=chartLabel(selType)+" 추이";
   note.textContent="출처: 가이섬 추이 자료 · 확인 안 되는 시간대는 비워 둬요.";
-  const draw=(gPts,bPts,invert,isCount)=>{
+  const draw=(gPts,bPts,invert,isCount,tableHtml,emptyText)=>{
     const series=[{color:"#e03131",points:gPts},{color:"#1971c2",points:bPts}];
-    summary.innerHTML=summaryBox("기립 (GiiiRIP)","#e03131",gPts,isCount)+summaryBox("BiiiG","#1971c2",bPts,isCount);
+    summary.innerHTML=summaryBox("기립 (GiiiRIP)","#e03131",gPts,isCount,emptyText)+summaryBox("BiiiG","#1971c2",bPts,isCount,emptyText);
     graph.innerHTML=lineChart(series,invert,isCount);
-    tableBox.innerHTML=trendTableHtml(gPts,bPts,isCount);
+    tableBox.innerHTML=tableHtml||trendTableHtml(gPts,bPts,isCount);
   };
   if(selType==="melonListeners"){
     period.textContent="최근 7일";
@@ -1109,10 +1134,17 @@ function renderTrend(){
     note.textContent="출처: Kworb 스포티파이 한국 일간 기록";
     return;
   }
-  if(selType==="circleDigital"){
-    period.textContent="34~50주차 · 주간";
-    draw(CIRCLE_ROWS.map(r=>[r[0],r[1]]), CIRCLE_ROWS.map(r=>[r[0],r[3]]), true, false);
-    note.textContent="출처: 서클차트 공식 디지털차트 주간 순위 (50주차 12/6~12/12)";
+  if(selType.startsWith("circle")){
+    if(selType==="circleDigital"){
+      period.textContent="34~50주차 · 주간";
+      draw(CIRCLE_ROWS.map(r=>[r[0],r[1]]), CIRCLE_ROWS.map(r=>[r[0],r[3]]), true, false, circleTableHtml(selType), "기록 없음");
+      note.textContent="출처: 서클차트 공식 디지털차트 주간 순위·지수 (최신 50주차 12/6~12/12) · 다음 발표 12/24";
+    }else{
+      const comp=CIRCLE_COMPONENTS[selType];
+      period.textContent="48~50주차 · 주간 · 확인된 기록만";
+      draw(comp.rows.map(r=>[r[0],r[1]]), comp.rows.map(r=>[r[0],r[2]]), true, false, circleTableHtml(selType), "기록 없음");
+      note.textContent="출처: 서클차트 공식 "+comp.label+"차트 주간 순위 (최신 50주차 12/6~12/12) · 49주차와 BiiiG는 기록 없음 · 다음 발표 12/24";
+    }
     return;
   }
   if(selType==="youtubeWeekly"){
