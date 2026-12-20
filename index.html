@@ -1065,7 +1065,7 @@ const GUIDES = [
   {sec:'streaming',name:'유튜브 뮤비 스밍 가이드',desc:'기립 FILM 조회수 스트리밍 방법',imgs:['guide-youtube-mv-1','guide-youtube-mv-2'],url:'https://x.com/BIGBANG_STREAM/status/2125504000120484256'},
   {sec:'streaming',name:'뮤직웨이브 가이드',desc:'멜론 뮤직웨이브 입장 방법',imgs:['guide-musicwave'],url:'https://x.com/BIGBANG_STREAM/status/2121843468322644340'},
   {sec:'streaming',name:'플랫폼별 음원사용 가이드',desc:'쇼츠 · 릴스 · 틱톡 음원 사용',imgs:['guide-platform-shorts','guide-platform-reels','guide-platform-tiktok']},
-  {sec:'streaming',name:'지니 음악나누기',desc:'최신 링크 111~120 배포',url:'https://x.com/BIGBANG_STREAM/status/2134185353229787461'},
+  {sec:'streaming',name:'지니 음악나누기',desc:'최신 링크 111~120 배포',imgs:['guide-genie-share'],url:'https://x.com/BIGBANG_STREAM/status/2134185353229787461'},
   {sec:'download',name:'멜론 다운로드 가이드',desc:'개별곡 다운로드 방법',imgs:['guide-melon-download'],url:'https://x.com/BIGBANG_STREAM/status/2123650042313482604'},
   {sec:'streaming',name:'뮤직웨이브 바로 입장',desc:'빅뱅 총공팀 뮤직웨이브 링크',url:'https://kko.to/ThbTtFFPel'},
   {sec:'download',name:'카카오뮤직 탈퇴/다운 가이드',desc:'탈퇴 후 재가입 · 다운로드 안내',imgs:['guide-kakaomusic-1','guide-kakaomusic-2','guide-kakaomusic-3','guide-kakaomusic-4','guide-kakaomusic-5'],url:'https://x.com/BIGBANG_STREAM/status/2125545400258138403'},
@@ -1770,16 +1770,16 @@ document.getElementById('albumSearch').addEventListener('input', e=>renderAlbums
 
 /* ---------- 가이드 ----------
    가이드 원문 이미지는 고화질을 위해 index.html에 인라인하지 않고
-   guide-data-1.js ~ guide-data-5.js (base64)에 나눠 담아,
+   guide-data-1.js ~ guide-data-9.js (base64)에 나눠 담아,
    가이드 탭을 처음 열 때만 불러온다. 로드 전/실패 시에는
    covers/ 폴더의 같은 파일로 폴백한다. */
-const GUIDE_DATA_FILES = ['guide-data-1.js','guide-data-2.js','guide-data-3.js','guide-data-4.js','guide-data-5.js'];
+const GUIDE_DATA_FILES = ['guide-data-1.js','guide-data-2.js','guide-data-3.js','guide-data-4.js','guide-data-5.js','guide-data-6.js','guide-data-7.js','guide-data-8.js','guide-data-9.js'];
 let guideDataPromise = null;
 function guideSrc(key){
   return (window.GUIDE_IMAGES && window.GUIDE_IMAGES[key]) || ('covers/' + key + '.jpg');
 }
 function loadGuideData(){
-  if(window.GUIDE_IMAGES && Object.keys(window.GUIDE_IMAGES).length >= 25) return Promise.resolve();
+  if(window.GUIDE_IMAGES && Object.keys(window.GUIDE_IMAGES).length >= 26) return Promise.resolve();
   if(guideDataPromise) return guideDataPromise;
   guideDataPromise = Promise.all(GUIDE_DATA_FILES.map(src => new Promise(resolve => {
     const el = document.createElement('script');
