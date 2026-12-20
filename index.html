@@ -1110,6 +1110,7 @@ const GUIDES = [
 ];
 const NOTICES = [
   {date:'상시',title:'헬퍼 모집 안내',pin:true,url:'https://x.com/bigbang_stream/status/2134198425877152038'},
+  {date:'2026.11.13',title:'빅뱅 총공팀 1기 공식 출범',pin:true,home:false,url:'https://x.com/BIGBANG_STREAM/status/2121085100561695148'},
   {date:'2026.12.19',title:'지니 음악나누기 링크 배포 (111~120)',url:'https://x.com/BIGBANG_STREAM/status/2134185353229787461'},
   {date:'2026.11.20',title:'원클릭 스밍리스트 배포',url:'https://giiirip.b12sites.com'},
 ];
@@ -2020,7 +2021,7 @@ function renderNotices(){
       <div class="notice-body">${escNotice(n.body)}<br><button type="button" class="notice-del" onclick="deleteLocalNotice('${n.id}')">삭제</button></div>
     </div>`).join('');
   document.getElementById('noticeList').innerHTML = localHtml + NOTICES.map(noticeItem).join('');
-  document.getElementById('homeNotices').innerHTML = NOTICES.slice(0,2).map(noticeItem).join('');
+  document.getElementById('homeNotices').innerHTML = NOTICES.filter(n=>n.home!==false).slice(0,2).map(noticeItem).join('');
 }
 function deleteLocalNotice(id){
   if(!confirm('이 글을 삭제할까요?')) return;
