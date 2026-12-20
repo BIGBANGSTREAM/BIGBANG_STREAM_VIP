@@ -283,6 +283,18 @@
   .subtabs{display:flex;gap:4px;margin:0 0 14px;background:var(--muted-bg);border-radius:999px;padding:4px}
   .subtabs button{flex:1;border:none;background:transparent;border-radius:999px;padding:10px 0;font-size:13px;cursor:pointer;font-family:inherit;color:var(--sub);font-weight:700}
   .subtabs button.on{background:var(--black);color:#fff;font-weight:800}
+  /* 피크 */
+  .peak-card{border:1px solid var(--line);border-radius:20px;padding:16px 18px;background:#fff;box-shadow:var(--shadow)}
+  .peak-card table{font-size:12.5px}
+  .peak-card th.r,.peak-card td.r{text-align:right}
+  .peak-plat{font-weight:800;white-space:nowrap}
+  .peak-rank{font-size:16px;font-weight:900;white-space:nowrap}
+  .peak-rank small{font-size:11px;color:var(--sub);font-weight:700}
+  .peak-rank.no1{color:var(--up)}
+  .peak-date{display:block;font-size:11px;color:var(--faint);font-weight:600;margin-top:1px;white-space:nowrap}
+  .peak-dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px;vertical-align:1px}
+  .peak-card th{white-space:nowrap}
+  @media (max-width:480px){.peak-card{padding:14px}.peak-card table{font-size:12px}.peak-rank{font-size:15px}}
   .pillrow{display:flex;flex-wrap:nowrap;gap:6px;margin:8px 0;overflow-x:auto;overflow-y:hidden;
     -webkit-overflow-scrolling:touch;scrollbar-width:none;padding-bottom:2px}
   .pillrow::-webkit-scrollbar{display:none}
@@ -761,6 +773,7 @@
       <button class="on" data-sub="rank">순위</button>
       <button data-sub="trend">추이</button>
       <button data-sub="predict">예측</button>
+      <button data-sub="peak">피크</button>
     </div>
 
     <!-- 순위 -->
@@ -813,6 +826,41 @@
       <div id="predictCards"></div>
       <p class="basis">지금 화면은 틀 확인용 예시예요. 실제 수치는 수집 연동 후 표시돼요.</p>
     </div>
+
+    <!-- 피크 -->
+    <div id="sub-peak" style="display:none">
+      <h2 class="sec" style="margin-top:2px">플랫폼별 피크 <small>기립 · BiiiG</small></h2>
+      <div class="peak-card">
+        <table>
+          <thead><tr><th>플랫폼</th><th class="r"><span class="peak-dot" style="background:var(--giiirip)"></span>기립 (GiiiRIP)</th><th class="r"><span class="peak-dot" style="background:var(--biiig)"></span>BiiiG</th></tr></thead>
+          <tbody>
+          <tr><td class="peak-plat">멜론 TOP100</td><td class="r"><span class="peak-rank">8<small>위</small></span><span class="peak-date">2026.11.20</span></td><td class="r"><span class="peak-rank no1">1<small>위</small></span><span class="peak-date">2026.08.19</span></td></tr>
+          <tr><td class="peak-plat">멜론 HOT100 <small style="color:var(--faint);font-weight:600">100일</small></td><td class="r"><span class="peak-rank no1">1<small>위</small></span><span class="peak-date">2026.11.20</span></td><td class="r"><span class="peak-rank no1">1<small>위</small></span><span class="peak-date">2026.08.20</span></td></tr>
+          <tr><td class="peak-plat">멜론 일간</td><td class="r"><span class="peak-rank">9<small>위</small></span><span class="peak-date">2026.11.20</span></td><td class="r"><span class="peak-rank no1">1<small>위</small></span><span class="peak-date">2026.08.19</span></td></tr>
+          <tr><td class="peak-plat">지니 실시간</td><td class="r"><span class="peak-rank">10<small>위</small></span><span class="peak-date">2026.11.20</span></td><td class="r"><span class="peak-rank no1">1<small>위</small></span><span class="peak-date">2026.08.19</span></td></tr>
+          <tr><td class="peak-plat">지니 일간</td><td class="r"><span class="peak-rank">23<small>위</small></span><span class="peak-date">2026.11.30</span></td><td class="r"><span class="peak-rank">2<small>위</small></span><span class="peak-date">2026.08.23</span></td></tr>
+          <tr><td class="peak-plat">벅스 실시간·일간</td><td class="r"><span class="peak-rank no1">1<small>위</small></span><span class="peak-date">2026.11.23</span></td><td class="r"><span class="peak-rank no1">1<small>위</small></span><span class="peak-date">2026.08.19</span></td></tr>
+          <tr><td class="peak-plat">FLO</td><td class="r"><span class="peak-rank">17<small>위</small></span><span class="peak-date">2026.11.24</span></td><td class="r"><span class="peak-rank">2<small>위</small></span><span class="peak-date">2026.08.20</span></td></tr>
+          <tr><td class="peak-plat">스포티파이 한국 일간</td><td class="r"><span class="peak-rank">6<small>위</small></span><span class="peak-date">2026.11.20</span></td><td class="r"><span class="peak-rank no1">1<small>위</small></span><span class="peak-date">2026.08.19</span></td></tr>
+          <tr><td class="peak-plat">서클 디지털</td><td class="r"><span class="peak-rank">5<small>위</small></span><span class="peak-date">2026년 48주차</span></td><td class="r"><span class="peak-rank">3<small>위</small></span><span class="peak-date">2026년 34주차</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="basis">날짜는 피크 달성일이에요. 서클 디지털은 주간 차트 기준이에요.</p>
+
+      <h2 class="sec">누적 기록 <small>기립 · BiiiG</small></h2>
+    <div class="cum-grid">
+      <div class="cum-card"><div class="cum-label">기립 서클 디지털 누적</div><div class="cum-num">30,191,356</div><div class="cum-sub">47~50주차 지수 합산 · 50주차(12/6~12/12) 기준</div></div>
+      <div class="cum-card"><div class="cum-label">BiiiG 서클 디지털 누적</div><div class="cum-num">117,121,036</div><div class="cum-sub">34~50주차 지수 합산 · 50주차(12/6~12/12) 기준</div></div>
+      <div class="cum-card"><div class="cum-label">기립 멜론 누적</div><div class="cum-num">약 760만</div><div class="cum-sub">스트리밍 · 감상자 약 59.8만 · 2026.12.11 기준</div></div>
+      <div class="cum-card"><div class="cum-label">BiiiG 멜론 누적</div><div class="cum-num">약 3,010만</div><div class="cum-sub">스트리밍 · 감상자 약 130만 · 2026.11.27 기준</div></div>
+      <div class="cum-card"><div class="cum-label">기립 스포티파이 누적</div><div class="cum-num">14,183,754</div><div class="cum-sub">2026.12.17 기준</div></div>
+      <div class="cum-card"><div class="cum-label">BiiiG 스포티파이 누적</div><div class="cum-num">24,606,708</div><div class="cum-sub">2026.12.17 기준</div></div>
+      <div class="cum-card"><div class="cum-label">기립 유튜브 조회수</div><div class="cum-num" id="cumMvViews">11,899,118</div><div class="cum-sub" id="cumMvBasis">FILM · 2026.12.19 기준</div></div>
+      <div class="cum-card"><div class="cum-label">BiiiG 유튜브 조회수</div><div class="cum-num">23,500,748</div><div class="cum-sub">M/V · 2026.12.20 조회</div></div>
+    </div>
+    <p class="record-note">서클 누적은 공식 주간 디지털 지수 합산(다음 발표 12/24 갱신) · 멜론은 트렌드 캡처의 반올림 수치라 ‘약’으로 표기 · 스포티파이·유튜브 누적은 <a href="https://kworb.net/spotify/artist/4Kxlr1PRlDKEB0ekOCyHgX_songs.html" target="_blank" rel="noopener">Kworb</a> 집계 기준이에요.</p>
+    </div>
   </section>
 
   <!-- 투표 -->
@@ -825,19 +873,6 @@
 
   <!-- 기록 -->
   <section class="page" id="page-record">
-    <h2 class="sec" style="margin-top:2px">누적 기록 <small>기립 · BiiiG</small></h2>
-    <div class="cum-grid">
-      <div class="cum-card"><div class="cum-label">기립 서클 디지털 누적</div><div class="cum-num">30,191,356</div><div class="cum-sub">47~50주차 지수 합산 · 50주차(12/6~12/12) 기준</div></div>
-      <div class="cum-card"><div class="cum-label">BiiiG 서클 디지털 누적</div><div class="cum-num">117,121,036</div><div class="cum-sub">34~50주차 지수 합산 · 50주차(12/6~12/12) 기준</div></div>
-      <div class="cum-card"><div class="cum-label">기립 멜론 누적</div><div class="cum-num">약 760만</div><div class="cum-sub">스트리밍 · 감상자 약 59.8만 · 2026.12.11 기준</div></div>
-      <div class="cum-card"><div class="cum-label">BiiiG 멜론 누적</div><div class="cum-num">약 3,010만</div><div class="cum-sub">스트리밍 · 감상자 약 130만 · 2026.11.27 기준</div></div>
-      <div class="cum-card"><div class="cum-label">기립 스포티파이 누적</div><div class="cum-num">14,183,754</div><div class="cum-sub">2026.12.17 기준</div></div>
-      <div class="cum-card"><div class="cum-label">BiiiG 스포티파이 누적</div><div class="cum-num">24,606,708</div><div class="cum-sub">2026.12.17 기준</div></div>
-      <div class="cum-card"><div class="cum-label">기립 유튜브 조회수</div><div class="cum-num" id="cumMvViews">11,899,118</div><div class="cum-sub" id="cumMvBasis">FILM · 2026.12.19 기준</div></div>
-      <div class="cum-card"><div class="cum-label">BiiiG 유튜브 조회수</div><div class="cum-num">23,500,748</div><div class="cum-sub">M/V · 2026.12.20 조회</div></div>
-    </div>
-    <p class="record-note">서클 누적은 공식 주간 디지털 지수 합산(다음 발표 12/24 갱신) · 멜론은 트렌드 캡처의 반올림 수치라 ‘약’으로 표기 · 스포티파이·유튜브 누적은 <a href="https://kworb.net/spotify/artist/4Kxlr1PRlDKEB0ekOCyHgX_songs.html" target="_blank" rel="noopener">Kworb</a> 집계 기준이에요.</p>
-
     <h2 class="sec">기록 하이라이트</h2>
     <div class="highlight-grid">
       <div class="highlight-card dark"><div class="highlight-kicker">2026 · 20주년</div><div class="highlight-title">BiiiG 멜론 TOP100 1위</div><div class="highlight-desc">2026.08.19 · 서클 디지털 3위(34주차)<br>기립 멜론 TOP100 8위 · 서클 디지털 5위</div></div>
@@ -1227,7 +1262,7 @@ function findSong(entries,name){ return entries.find(e=>e.song && e.song.name===
 document.querySelectorAll('#chartSubtabs button').forEach(btn=>{
   btn.addEventListener('click',()=>{
     document.querySelectorAll('#chartSubtabs button').forEach(b=>b.classList.toggle('on',b===btn));
-    ['rank','trend','predict'].forEach(id=>{
+    ['rank','trend','predict','peak'].forEach(id=>{
       document.getElementById('sub-'+id).style.display = btn.dataset.sub===id ? '' : 'none';
     });
   });
