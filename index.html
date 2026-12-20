@@ -1105,9 +1105,11 @@ const CIRCLE_DIGITAL_LATEST = { // 서클 디지털 50주차 (12/6~12/12)
   biiig:{rank:68, prev:63, score:3345117}
 };
 function platRowsHtml(rows, showScore){
-  return rows.map(r => `
+  const charted = rows.filter(r => r.rank != null);
+  if(!charted.length) return '<tr><td colspan="3" style="color:var(--faint);font-weight:700">차트인 곡 없음</td></tr>';
+  return charted.map(r => `
     <tr><td class="song-cell"><div class="song-flex"><img class="cover-thumb" src="${r.cover}" alt="${r.song} 앨범 커버" loading="lazy" onerror="this.style.display='none'"><div>${r.song}<div class="song-artist">BIGBANG</div></div></div></td>
-        <td class="r"><span class="plat-rank">${r.rank===null?'차트아웃':r.rank+'<small>위</small>'}</span>${showScore&&r.score!=null?`<div class="plat-score">지수 ${r.score.toLocaleString()}</div>`:''}</td>
+        <td class="r"><span class="plat-rank">${r.rank}<small>위</small></span>${showScore&&r.score!=null?`<div class="plat-score">지수 ${r.score.toLocaleString()}</div>`:''}</td>
         <td class="r">${changeHtml(r.rank,r.prev)}</td></tr>`).join('');
 }
 function renderChart(){
