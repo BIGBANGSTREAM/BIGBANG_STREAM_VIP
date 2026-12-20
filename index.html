@@ -579,7 +579,7 @@
       <div class="mv-info">
         <span class="mv-badge">최신 싱글 · FILM</span>
         <div class="mv-title">기립 (GiiiRIP)</div>
-        <div class="mv-sub">BIGBANG · 2026.11.20 발매 · 눌러서 유튜브에서 보기</div>
+        <div class="mv-sub">BIGBANG · 2026.11.20 발매 · 조회수 <span id="mvViewCount">11,899,118</span>회 <span id="mvViewBasis">(2026.12.19 기준)</span></div>
       </div>
     </a>
     <a class="oneclick" href="https://giiirip.b12sites.com" target="_blank" rel="noopener">
@@ -778,7 +778,7 @@
     <div class="cum-grid">
       <div class="cum-card"><div class="cum-label">기립 서클 디지털 누적</div><div class="cum-num">30,191,356</div><div class="cum-sub">47~50주차 지수 합산 · 50주차(12/6~12/12) 기준</div></div>
       <div class="cum-card"><div class="cum-label">BiiiG 서클 디지털 누적</div><div class="cum-num">117,121,036</div><div class="cum-sub">34~50주차 지수 합산 · 50주차(12/6~12/12) 기준</div></div>
-      <div class="cum-card"><div class="cum-label">기립 유튜브 조회수</div><div class="cum-num">—</div><div class="cum-sub">FILM · 출처 확인 후 표기</div></div>
+      <div class="cum-card"><div class="cum-label">기립 유튜브 조회수</div><div class="cum-num" id="cumMvViews">11,899,118</div><div class="cum-sub" id="cumMvBasis">FILM · 2026.12.19 기준</div></div>
       <div class="cum-card"><div class="cum-label">멜론 누적 스트리밍</div><div class="cum-num">—</div><div class="cum-sub">출처 확인 후 표기</div></div>
       <div class="cum-card"><div class="cum-label">스포티파이 누적</div><div class="cum-num">—</div><div class="cum-sub">출처 확인 후 표기</div></div>
     </div>
@@ -938,6 +938,28 @@ document.getElementById('navTabs').innerHTML = TABS.map(t=>
    </button>`).join('');
 document.getElementById('headerDate').textContent =
   new Date().toLocaleDateString('ko-KR',{month:'long',day:'numeric',weekday:'short'});
+
+/* ---------- 홈 FILM 카드 유튜브 조회수 ----------
+   API 키 없이 유튜브 영상 페이지를 fetch해 viewCount 파싱을 시도하고,
+   CORS 등으로 막히면 확인된 고정 수치(2026.12.19 기준 11,899,118회)를 그대로 둔다. */
+const MV_VIDEO_ID = '4EFxXjiWDOM';
+async function loadMvViews(){
+  try{
+    const res = await fetch('https://www.youtube.com/watch?v=' + MV_VIDEO_ID, {credentials:'omit'});
+    if(!res.ok) throw new Error(res.status);
+    const html = await res.text();
+    const m = html.match(/"viewCount":"(\d+)"/) || html.match(/"viewCount":\s*"?([\d,]+)/);
+    if(!m) throw new Error('viewCount not found');
+    const n = Number(m[1].replace(/,/g,''));
+    if(!Number.isFinite(n) || n <= 0) throw new Error('bad viewCount');
+    const formatted = n.toLocaleString('ko-KR');
+    document.getElementById('mvViewCount').textContent = formatted;
+    document.getElementById('mvViewBasis').textContent = '(실시간)';
+    document.getElementById('cumMvViews').textContent = formatted;
+    document.getElementById('cumMvBasis').textContent = 'FILM · 실시간';
+  }catch(e){ /* CORS 차단 등: 고정 수치·기준일 표기 유지 */ }
+}
+loadMvViews();
 
 /* ---------- 오늘의 To do ---------- */
 const todoKey = 'bb-todo-' + new Date().toLocaleDateString('sv-SE');
