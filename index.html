@@ -400,9 +400,9 @@
 <nav aria-label="주요 탭">
   <div class="nav-in" id="navTabs">
     <button class="tab on" data-tab="home" onclick="goTab('home')" aria-label="홈"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11l8-7 8 7v9a1 1 0 0 1-1 1h-5v-6h-4v6H5a1 1 0 0 1-1-1z"/></svg>홈</button>
+    <button class="tab" data-tab="chart" onclick="goTab('chart')" aria-label="차트"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V5M4 19h16M8 15l4-5 3 3 4-6"/></svg>차트</button>
     <button class="tab" data-tab="record" onclick="goTab('record')" aria-label="기록"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="2.5"/></svg>기록</button>
     <button class="tab" data-tab="vote" onclick="goTab('vote')" aria-label="투표"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l4 4L19 6"/></svg>투표</button>
-    <button class="tab" data-tab="chart" onclick="goTab('chart')" aria-label="차트"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V5M4 19h16M8 15l4-5 3 3 4-6"/></svg>차트</button>
     <button class="tab" data-tab="guide" onclick="goTab('guide')" aria-label="가이드"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12a1 1 0 0 1 1 1v17l-7-4-7 4V4a1 1 0 0 1 1-1z"/></svg>가이드</button>
     <button class="tab" data-tab="notice" onclick="goTab('notice')" aria-label="공지"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10v4h3l7 5V5l-7 5H4zM17 9a4 4 0 0 1 0 6"/></svg>공지</button>
 </div>
@@ -697,9 +697,9 @@ const NOTICES = [
 /* ---------- 탭 내비게이션 ---------- */
 const TABS = [
   {id:'home',label:'홈',icon:'<path d="M4 11l8-7 8 7v9a1 1 0 0 1-1 1h-5v-6h-4v6H5a1 1 0 0 1-1-1z"/>'},
+  {id:'chart',label:'차트',icon:'<path d="M4 19V5M4 19h16M8 15l4-5 3 3 4-6"/>'},
   {id:'record',label:'기록',icon:'<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="2.5"/>'},
   {id:'vote',label:'투표',icon:'<path d="M5 12l4 4L19 6"/>'},
-  {id:'chart',label:'차트',icon:'<path d="M4 19V5M4 19h16M8 15l4-5 3 3 4-6"/>'},
   {id:'guide',label:'가이드',icon:'<path d="M6 3h12a1 1 0 0 1 1 1v17l-7-4-7 4V4a1 1 0 0 1 1-1z"/>'},
   {id:'notice',label:'공지',icon:'<path d="M4 10v4h3l7 5V5l-7 5H4zM17 9a4 4 0 0 1 0 6"/>'},
 ];
