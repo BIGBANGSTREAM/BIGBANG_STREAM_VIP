@@ -136,19 +136,19 @@
   .rank-num small{font-size:13.5px;font-weight:700;color:var(--sub)}
   .rank-sub{font-size:12px;color:var(--sub)}
   /* 홈: 음원사이트별 순위 */
-  .home-rank-card{border:1px solid var(--line);border-radius:18px;padding:2px 14px;background:#fff;box-shadow:var(--shadow)}
+  .home-rank-card{border:1px solid var(--line);border-radius:18px;padding:6px 16px;background:#fff;box-shadow:var(--shadow)}
   .home-rank-head,.home-rank-row{display:grid;grid-template-columns:1.3fr .85fr .85fr;align-items:center;gap:6px}
-  .home-rank-head{padding:8px 0 6px;border-bottom:1px solid var(--line);font-size:11.5px;font-weight:700;color:var(--sub)}
+  .home-rank-head{padding:10px 0 8px;border-bottom:1px solid var(--line);font-size:11.5px;font-weight:700;color:var(--sub)}
   .home-rank-head .hr-song{display:flex;align-items:center;gap:5px;justify-content:flex-end}
   .home-rank-head img{width:22px;height:22px;border-radius:6px;object-fit:cover;box-shadow:0 4px 10px -4px rgba(0,0,0,.35)}
-  .home-rank-row{padding:6px 0;border-bottom:1px solid #f3f3f0}
+  .home-rank-row{padding:9px 0;border-bottom:1px solid #f3f3f0}
   .home-rank-row:last-child{border-bottom:none}
   .hr-plat{font-weight:800;font-size:13px;line-height:1.25;letter-spacing:-.02em}
   .hr-plat small{display:block;font-size:10px;font-weight:600;color:var(--sub);margin-top:1px;white-space:nowrap;letter-spacing:-.03em}
-  .hr-cell{display:flex;align-items:baseline;justify-content:flex-end;gap:4px;white-space:nowrap;font-variant-numeric:tabular-nums}
-  .hr-num{font-size:17px;font-weight:900;letter-spacing:-.03em}
+  .hr-cell{display:flex;align-items:baseline;justify-content:flex-end;gap:5px;white-space:nowrap;font-variant-numeric:tabular-nums lining-nums;font-feature-settings:"tnum" 1,"lnum" 1}
+  .hr-num{font-family:"Pretendard Variable",Pretendard,sans-serif;font-size:17px;font-weight:800;letter-spacing:0;font-variant-numeric:tabular-nums lining-nums;font-feature-settings:"tnum" 1,"lnum" 1}
   .hr-num small{font-size:11px;font-weight:700;color:var(--sub)}
-  .hr-chg{font-size:10.5px}
+  .hr-chg{font-family:"Pretendard Variable",Pretendard,sans-serif;font-size:10.5px;font-weight:700;letter-spacing:0;font-variant-numeric:tabular-nums lining-nums;font-feature-settings:"tnum" 1,"lnum" 1}
   .hr-empty{color:var(--faint);font-weight:700}
   .up{color:var(--up);font-weight:700}.down{color:var(--down);font-weight:700}.flat{color:var(--faint);font-weight:700}
   /* 배너 */
@@ -270,15 +270,15 @@
   /* 순위: 전 플랫폼 한 화면 */
   .plat-grid{display:grid;grid-template-columns:1fr;gap:10px}
   @media (min-width:900px){.plat-grid{grid-template-columns:1fr 1fr}}
-  .plat-card{border:1px solid var(--line);border-radius:18px;padding:11px 14px;background:#fff;box-shadow:var(--shadow)}
+  .plat-card{border:1px solid var(--line);border-radius:18px;padding:14px 16px;background:#fff;box-shadow:var(--shadow)}
   .plat-card h3{font-size:13px;font-weight:800;margin:0;display:flex;align-items:baseline;gap:6px}
   .plat-card h3 small{font-size:10.5px;color:var(--faint);font-weight:700}
-  .plat-card td{padding:6px 2px}
+  .plat-card td{padding:8px 2px}
   .plat-card .cover-thumb{width:38px;height:38px;border-radius:9px}
   .plat-card .song-flex{gap:9px}
-  .plat-rank{font-size:16px;font-weight:900;white-space:nowrap}
+  .plat-rank{font-family:"Pretendard Variable",Pretendard,sans-serif;font-size:16px;font-weight:800;letter-spacing:0;white-space:nowrap;font-variant-numeric:tabular-nums lining-nums;font-feature-settings:"tnum" 1,"lnum" 1}
   .plat-rank small{font-size:11.5px;color:var(--sub);font-weight:700}
-  .plat-chg{font-size:11px;margin-left:5px;white-space:nowrap;font-variant-numeric:tabular-nums}
+  .plat-chg{font-family:"Pretendard Variable",Pretendard,sans-serif;font-size:11px;font-weight:700;letter-spacing:0;margin-right:6px;white-space:nowrap;font-variant-numeric:tabular-nums lining-nums;font-feature-settings:"tnum" 1,"lnum" 1}
   .plat-score{font-size:11.5px;color:var(--sub);font-weight:600;white-space:nowrap}
   /* 일간 차트인 */
   .artist-bigbang{color:#3d3d3d;font-weight:800}
@@ -1351,13 +1351,13 @@ function platRowsHtml(rows, showScore){
   if(!charted.length) return '<tr><td colspan="2" style="color:var(--faint);font-weight:700">차트인 곡 없음</td></tr>';
   return charted.map(r => `
     <tr><td class="song-cell"><div class="song-flex"><img class="cover-thumb" src="${r.cover}" alt="${r.song} 앨범 커버" loading="lazy" onerror="this.style.display='none'"><div>${r.song}<div class="song-artist">BIGBANG</div></div></div></td>
-        <td class="r"><span class="plat-rank">${r.rank}<small>위</small></span><span class="plat-chg">${changeHtml(r.rank,r.prev)}</span>${showScore&&r.score!=null?`<div class="plat-score">지수 ${r.score.toLocaleString()}</div>`:''}</td></tr>`).join('');
+        <td class="r"><span class="plat-chg">${changeHtml(r.rank,r.prev)}</span><span class="plat-rank">${r.rank}<small>위</small></span>${showScore&&r.score!=null?`<div class="plat-score">지수 ${r.score.toLocaleString()}</div>`:''}</td></tr>`).join('');
 }
 function renderHomeRanks(){
   const box = document.getElementById('homeRankCard');
   if(!box) return;
   const cell = d => d && d.rank!=null
-    ? '<div class="hr-cell"><span class="hr-num">'+d.rank+'<small>위</small></span><span class="hr-chg">'+changeHtml(d.rank,d.prev)+'</span></div>'
+    ? '<div class="hr-cell"><span class="hr-chg">'+changeHtml(d.rank,d.prev)+'</span><span class="hr-num">'+d.rank+'<small>위</small></span></div>'
     : '<div class="hr-cell hr-empty">—</div>';
   const rows = HOME_PLATFORMS.map(p=>{
     const live = rankLive[p.chartKey];
@@ -1396,7 +1396,7 @@ function renderChart(){
       basis = p.basis;
     }
     return `<div class="plat-card"><h3>${p.name} <small>${basis}</small></h3>
-      <table><thead><tr><th>곡</th><th class="r">순위 · 전일 대비</th></tr></thead>
+      <table><thead><tr><th>곡</th><th class="r">전일 대비 · 순위</th></tr></thead>
       <tbody>${platRowsHtml(rows,false)}</tbody></table></div>`;
   });
   const circleRows = ['giiirip','biiig'].map(k=>({
@@ -1405,7 +1405,7 @@ function renderChart(){
     score:CIRCLE_DIGITAL_LATEST[k].score
   }));
   cards.push(`<div class="plat-card"><h3>서클 디지털 <small>50주차 · 12/6~12/12 · 다음 발표 12/24</small></h3>
-    <table><thead><tr><th>곡</th><th class="r">순위 · 전주 대비</th></tr></thead>
+    <table><thead><tr><th>곡</th><th class="r">전주 대비 · 순위</th></tr></thead>
     <tbody>${platRowsHtml(circleRows,true)}</tbody></table></div>`);
   document.getElementById('platGrid').innerHTML = cards.join('');
   renderHomeRanks();
