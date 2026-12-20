@@ -589,6 +589,19 @@
   .guide-modal-close{flex:none;width:38px;height:38px;border-radius:50%;border:1px solid rgba(255,255,255,.35);background:none;color:#fff;font-size:17px;cursor:pointer}
   .guide-modal img{display:block;width:100%;height:auto;border-radius:14px;margin-bottom:12px;background:#fff}
   .guide-modal-link{display:block;text-align:center;background:#fff;color:#111;font-weight:800;border-radius:99px;padding:13px;margin-top:4px}
+  /* 악플 제보 */
+  .report-note{background:var(--muted-bg);border-radius:16px;padding:14px 16px;font-size:12.5px;line-height:1.65;color:var(--sub)}
+  .report-note b{color:var(--text)}
+  .report-grid{display:grid;grid-template-columns:1fr;gap:10px;margin-top:10px}
+  .report-card{background:#fff;border:1px solid var(--line);border-radius:20px;padding:16px;box-shadow:var(--shadow)}
+  .report-name{font-weight:800;font-size:15px;letter-spacing:-.02em}
+  .report-agency{font-size:12px;color:var(--sub);margin-top:2px}
+  .report-mail{font-size:12.5px;font-weight:700;margin-top:10px;word-break:break-all}
+  .report-actions{display:flex;gap:8px;margin-top:12px}
+  .report-btn{flex:1;min-height:40px;display:inline-flex;align-items:center;justify-content:center;font:inherit;font-size:12.5px;font-weight:800;border-radius:99px;border:none;cursor:pointer;background:var(--muted-bg);color:var(--text);transition:background .15s ease,color .15s ease}
+  .report-btn.primary{background:var(--black);color:#fff}
+  .report-btn.done{background:var(--black);color:#fff}
+  @media (min-width:900px){ .report-grid{grid-template-columns:repeat(3,1fr)} }
   /* 기록 가독성 */
   .cum-grid{gap:12px}
   .cum-card{padding:18px;background:#fff}
@@ -921,6 +934,38 @@
         <div style="display:flex;gap:8px;margin-top:10px">
           <a class="go" href="https://x.com/BIGBANG_STREAM/status/2125890079902281773" target="_blank" rel="noopener">원문 보기</a>
           <a class="go" href="https://forms.gle/4pqLyLE21zHhqTZi6" target="_blank" rel="noopener" style="background:var(--black);color:#fff">신청 폼</a>
+        </div>
+      </div>
+    </div>
+
+    <h2 class="sec">악플 제보</h2>
+    <div class="report-note">악플·허위사실·명예훼손 게시물을 발견하면 <b>직접 대응하지 말고</b> 제보해 주세요. 게시물 <b>URL · 작성일자 · 게시자 아이디 · 침해 내용 · 캡처 일자</b>가 보이게 정리해 <b>단일 PDF</b>로 첨부해 보내면 소속사에서 확인해요.</div>
+    <div class="report-grid">
+      <div class="report-card">
+        <div class="report-name">G-DRAGON</div>
+        <div class="report-agency">갤럭시코퍼레이션 · 아티스트 권익 보호 웹사이트</div>
+        <div class="report-mail">protect@galaxyuniverse.ai</div>
+        <div class="report-actions">
+          <a class="report-btn primary" href="https://protect.galaxyuniverse.ai" target="_blank" rel="noopener">제보 사이트 →</a>
+          <button type="button" class="report-btn" onclick="copyReportMail(this,'protect@galaxyuniverse.ai')">메일 복사</button>
+        </div>
+      </div>
+      <div class="report-card">
+        <div class="report-name">태양</div>
+        <div class="report-agency">더블랙레이블 · 아티스트 보호 공지 (2025.12.11)</div>
+        <div class="report-mail">protect@theblacklabel.com</div>
+        <div class="report-actions">
+          <a class="report-btn primary" href="mailto:protect@theblacklabel.com?subject=%5B%EC%95%85%ED%94%8C%20%EC%A0%9C%EB%B3%B4%5D%20%ED%83%9C%EC%96%91">메일 보내기</a>
+          <button type="button" class="report-btn" onclick="copyReportMail(this,'protect@theblacklabel.com')">메일 복사</button>
+        </div>
+      </div>
+      <div class="report-card">
+        <div class="report-name">대성</div>
+        <div class="report-agency">디레이블</div>
+        <div class="report-mail">dlable.staff@gmail.com</div>
+        <div class="report-actions">
+          <a class="report-btn primary" href="mailto:dlable.staff@gmail.com?subject=%5B%EC%95%85%ED%94%8C%20%EC%A0%9C%EB%B3%B4%5D%20%EB%8C%80%EC%84%B1">메일 보내기</a>
+          <button type="button" class="report-btn" onclick="copyReportMail(this,'dlable.staff@gmail.com')">메일 복사</button>
         </div>
       </div>
     </div>
@@ -1821,6 +1866,22 @@ function closeGuide(){
 }
 document.getElementById('guideModal').addEventListener('click',e=>{ if(e.target.id==='guideModal') closeGuide(); });
 document.addEventListener('keydown',e=>{ if(e.key==='Escape') closeGuide(); });
+
+/* 악플 제보 메일 복사 */
+async function copyReportMail(btn, mail){
+  try{ await navigator.clipboard.writeText(mail); }
+  catch(e){
+    const ta=document.createElement('textarea'); ta.value=mail;
+    ta.style.position='fixed'; ta.style.opacity='0';
+    document.body.appendChild(ta); ta.select();
+    try{ document.execCommand('copy'); }catch(_){}
+    ta.remove();
+  }
+  if(!btn.dataset.orig) btn.dataset.orig=btn.textContent;
+  btn.textContent='복사 완료'; btn.classList.add('done');
+  clearTimeout(btn._copyTimer);
+  btn._copyTimer=setTimeout(()=>{ btn.textContent=btn.dataset.orig; btn.classList.remove('done'); },2000);
+}
 
 /* ---------- 공지 ---------- */
 function noticeItem(n){
