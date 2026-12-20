@@ -160,6 +160,44 @@
   .together-card .fund-btn,.together-card.helper-banner .b-btn{width:84px;min-width:84px;height:34px;padding:0 14px;font-size:12px}
   .together-card .fund-options,.together-card .helper-options{margin-top:10px}
   .together-card .fund-opt{padding:10px 2px;font-size:12.5px}
+
+  /* 함께해요 미감 다듬기: 아이콘 배지·그라데이션·게이지 광택 */
+  .together-card{position:relative;border-radius:20px;box-shadow:0 10px 24px -18px rgba(20,20,20,.35)}
+  .together-card:not(.helper-banner){background:
+    radial-gradient(220px 120px at 100% 0%,rgba(17,17,17,.055),transparent 70%),
+    linear-gradient(135deg,#ffffff 0%,#f8f8f5 100%)}
+  .together-card.helper-banner{background:
+    radial-gradient(240px 130px at 100% 0%,rgba(255,255,255,.14),transparent 70%),
+    linear-gradient(135deg,#232320 0%,#0d0d0d 72%)}
+  .together-title{display:flex;align-items:center;gap:9px;min-width:0}
+  .together-icon{flex:none;width:30px;height:30px;border-radius:10px;display:flex;align-items:center;justify-content:center;
+    background:var(--black);color:#fff;box-shadow:0 6px 14px -8px rgba(17,17,17,.65)}
+  .helper-banner .together-icon{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.22);box-shadow:none}
+  .together-icon svg{width:17px;height:17px}
+  .together-card .together-head{min-height:30px}
+  .together-card .fund-pct,.together-card .helper-pct{font-size:21px;font-variant-numeric:tabular-nums}
+  .pct-sign{font-size:12px;font-weight:800;color:var(--faint);margin-left:1px}
+  .helper-pct .pct-sign{color:#9a9a94}
+  .together-card .fund-gauge,.together-card .helper-gauge{height:8px;margin:12px 0;
+    box-shadow:inset 0 1px 2px rgba(17,17,17,.10)}
+  .together-card .fund-gauge i,.together-card .helper-gauge i{position:relative;overflow:hidden;
+    animation:gauge-in .9s cubic-bezier(.22,.8,.3,1) both}
+  .together-card .fund-gauge i{background:linear-gradient(90deg,#4a4a46,#111111)}
+  .together-card .helper-gauge i{background:linear-gradient(90deg,#ffffff,#c9c9c2)}
+  .together-card .fund-gauge i::after,.together-card .helper-gauge i::after{content:"";position:absolute;inset:0;
+    background:linear-gradient(105deg,transparent 30%,rgba(255,255,255,.45) 50%,transparent 70%);
+    transform:translateX(-120%);animation:gauge-shine 2.8s ease-in-out infinite}
+  @keyframes gauge-in{from{transform:scaleX(0);transform-origin:left}to{transform:scaleX(1);transform-origin:left}}
+  @keyframes gauge-shine{0%,55%{transform:translateX(-120%)}85%,100%{transform:translateX(120%)}}
+  @media (prefers-reduced-motion:reduce){
+    .together-card .fund-gauge i,.together-card .helper-gauge i,
+    .together-card .fund-gauge i::after,.together-card .helper-gauge i::after{animation:none}}
+  .together-steps{display:flex;align-items:center;gap:5px;margin:12px 0;height:8px}
+  .together-steps .step{flex:none;font-size:10px;font-weight:700;color:#55554f;background:rgba(17,17,17,.055);
+    border:1px solid rgba(17,17,17,.06);border-radius:99px;padding:2.5px 8px;line-height:1.3;white-space:nowrap}
+  .together-steps .step-arr{flex:none;color:var(--faint);font-size:10px;font-weight:800}
+  .together-card .fund-btn{box-shadow:0 8px 16px -10px rgba(17,17,17,.7)}
+  .together-card.helper-banner .b-btn{box-shadow:0 8px 16px -10px rgba(0,0,0,.8)}
   /* 투표 */
   .vote-card{display:flex;gap:11px;align-items:center;padding:14px 15px}
   .vote-icon{flex:none;width:46px;height:46px;border-radius:14px;overflow:hidden;
@@ -593,8 +631,8 @@
     <h2 class="sec">함께해요</h2>
     <div class="card fund-card together-card">
       <div class="fund-head together-head">
-        <div class="t">모금 달성률</div>
-        <div class="fund-pct">14%</div>
+        <div class="together-title"><span class="together-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20.3S4.7 15.8 3 11.1C1.8 7.8 3.8 4.6 7.1 4.6c1.9 0 3.6 1 4.9 2.8 1.3-1.8 3-2.8 4.9-2.8 3.3 0 5.3 3.2 4.1 6.5-1.7 4.7-9 9.2-9 9.2z"/></svg></span><div class="t">모금 달성률</div></div>
+        <div class="fund-pct">14<span class="pct-sign">%</span></div>
       </div>
       <div class="fund-gauge together-middle" role="progressbar" aria-label="모금 달성률" aria-valuenow="14" aria-valuemin="0" aria-valuemax="100"><i></i></div>
       <div class="fund-actions together-actions">
@@ -618,8 +656,8 @@
     </div>
     <div class="banner helper-banner together-card">
       <div class="helper-head together-head">
-        <div class="b-t">헬퍼 모집률</div>
-        <div class="helper-pct">62%</div>
+        <div class="together-title"><span class="together-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.4"/><path d="M3.2 20c.4-3.2 2.8-5.2 5.8-5.2s5.4 2 5.8 5.2"/><circle cx="17.4" cy="9.2" r="2.5"/><path d="M16.2 14.9c2.5.3 4.3 2.1 4.6 5.1"/></svg></span><div class="b-t">헬퍼 모집률</div></div>
+        <div class="helper-pct">62<span class="pct-sign">%</span></div>
       </div>
       <div class="helper-gauge together-middle" role="progressbar" aria-label="헬퍼 모집률" aria-valuenow="62" aria-valuemin="0" aria-valuemax="100"><i></i></div>
       <div class="helper-meta together-actions">
@@ -639,9 +677,9 @@
     </div>
     <div class="card fund-card together-card" style="margin-top:0">
       <div class="fund-head together-head">
-        <div class="t">지니 아이디 기부</div>
+        <div class="together-title"><span class="together-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="15.5" r="4.5"/><path d="M11.3 12.2 20 3.5"/><path d="M16.2 7.3l2.8 2.8"/><path d="M13.6 9.9l2.2 2.2"/></svg></span><div class="t">지니 아이디 기부</div></div>
       </div>
-      <div class="together-desc">안 쓰는 지니 계정 기부하기</div>
+      <div class="together-steps" aria-label="안 쓰는 지니 계정을 폼으로 기부하면 스트리밍에 활용해요"><span class="step">안 쓰는 계정</span><span class="step-arr">›</span><span class="step">폼으로 기부</span><span class="step-arr">›</span><span class="step">스밍에 활용</span></div>
       <div class="fund-actions together-actions">
         <span class="fund-date together-date" aria-hidden="true"></span>
         <a class="fund-btn" href="https://docs.google.com/forms/d/e/1FAIpQLSfHlZim2J8WcZP2xrZmEiJwKydmhodQJ-JxV4Bce43TtQhpnA/viewform" target="_blank" rel="noopener">기부하기</a>
