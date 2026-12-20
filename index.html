@@ -1719,13 +1719,21 @@ const GLOBALK_DAILY=(()=>{ // 2026.11.20~12.19, 30일 연속 일간 1위 기록
 const GLOBALK_WEEKLY=[
   ["11월 4주",1,"11/23~11/29"],["12월 1주",1,"11/30~12/6"],["12월 2주",1,"12/7~12/13"]
 ];
-const GLOBALK_MONTHLY=[["8월",3],["9월",1],["10월",2],["11월",1]];
+/* 1~4월은 차트 개설 전(2026.06.01 론칭, 집계 05.11 시작)이라 '-'.
+   5·6월 BIGBANG 월간 순위는 공개 자료(5월 TOP5·6월 TOP3 등)에서 확인 불가라 비워 둠. 7월 6위는 멜론매거진 8월 기사 '전월 6위에서 3위' 기준. */
+const GLOBALK_MONTHLY=[
+  ["1월",null,"-"],["2월",null,"-"],["3월",null,"-"],["4월",null,"-"],
+  ["5월",null,"확인 불가"],["6월",null,"확인 불가"],
+  ["7월",6],["8월",3],["9월",1],["10월",2],["11월",1]
+];
 function globalkTableHtml(rows,head){
   const body=[];
   for(let i=rows.length-1;i>=0;i--){
     const prev=i>0?rows[i-1][1]:null;
-    const label=rows[i][2]?rows[i][0]+' <small style="color:var(--faint);font-weight:600">'+rows[i][2]+"</small>":rows[i][0];
-    body.push("<tr><td>"+label+'</td><td class="r"><b>'+rows[i][1]+"위</b>"+trendChange(rows[i][1],prev,false)+"</td></tr>");
+    const label=(rows[i][1]!=null&&rows[i][2])?rows[i][0]+' <small style="color:var(--faint);font-weight:600">'+rows[i][2]+"</small>":rows[i][0];
+    const val=rows[i][1]==null?'<span style="color:var(--faint);font-weight:600">'+(rows[i][2]||"-")+"</span>"
+      :"<b>"+rows[i][1]+"위</b>"+trendChange(rows[i][1],prev,false);
+    body.push("<tr><td>"+label+'</td><td class="r">'+val+"</td></tr>");
   }
   return '<div class="scrollbox"><table><thead><tr><th>'+head+'</th><th class="r">BIGBANG 아티스트 순위</th></tr></thead><tbody>'+body.join("")+"</tbody></table></div>";
 }
@@ -1751,8 +1759,8 @@ function renderTrend(){
         info:"30일 연속 1위",note:"출처: 멜론 Global-K Chart 일간 아티스트 순위 · 11/20~12/19 30일 연속 1위 기록 기준이에요. 가이섬 미제공이라 확인된 기록만 표시해요."},
       globalkWeekly:{rows:GLOBALK_WEEKLY,head:"주차",period:"11월 4주~12월 2주 · 주간 아티스트 순위",
         info:"3주 연속 1위",note:"출처: 멜론 Global-K Chart 주간 발표 (매주 월요일 정오) · 확인된 최근 3주만 표시해요."},
-      globalkMonthly:{rows:GLOBALK_MONTHLY,head:"월",period:"8~11월 · 월간 아티스트 순위",
-        info:"9월·11월 월간 1위",note:"출처: 멜론매거진 Global-K Chart 월간 기록 · 12월은 집계 중이라 제외했어요."}
+      globalkMonthly:{rows:GLOBALK_MONTHLY,head:"월",period:"1~11월 · 월간 아티스트 순위",
+        info:"9월·11월 월간 1위",note:"출처: 멜론매거진 Global-K Chart 월간 기록 · 차트는 2026.06.01 론칭(집계 05.11 시작)이라 1~4월은 '-'예요. 5·6월 BIGBANG 순위는 공개 자료에서 확인 불가라 비워 뒀고, 12월은 집계 중이라 제외했어요."}
     }[selType];
     period.textContent=conf.period;
     const pts=conf.rows.map(r=>[r[0],r[1]]);
