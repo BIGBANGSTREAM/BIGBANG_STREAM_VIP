@@ -50,12 +50,14 @@
   .todo-prog{font-size:12px;font-weight:700;color:var(--sub)}
   .progbar{height:6px;border-radius:99px;background:var(--muted-bg);overflow:hidden;margin:8px 0 6px}
   .progbar i{display:block;height:100%;width:0;background:var(--yellow);border-radius:99px;transition:width .3s ease}
-  .todo-item{display:flex;align-items:center;gap:12px;padding:13px 2px;border-top:1px solid var(--line)}
+  .todo-item{display:flex;align-items:center;gap:6px;padding:13px 2px;border-top:1px solid var(--line)}
   .todo-item:first-of-type{border-top:none}
-  .check{width:34px;height:34px;flex:none;border-radius:9px;border:1.5px solid #d8d8d2;background:#fff;
-    display:flex;align-items:center;justify-content:center;cursor:pointer;transition:.15s;padding:0}
-  .check svg{width:15px;height:15px;opacity:0;transform:scale(.6);transition:.15s}
-  .todo-item.done .check{background:var(--black);border-color:var(--black)}
+  .check{width:34px;height:34px;flex:none;border:none;background:transparent;
+    display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0;position:relative}
+  .check::before{content:"";position:absolute;width:22px;height:22px;border-radius:7px;
+    border:1.5px solid #d8d8d2;background:#fff;transition:.15s}
+  .check svg{width:12px;height:12px;opacity:0;transform:scale(.6);transition:.15s;position:relative;z-index:1}
+  .todo-item.done .check::before{background:var(--black);border-color:var(--black)}
   .todo-item.done .check svg{opacity:1;transform:none}
   .todo-body{flex:1;min-width:0}
   .todo-name{font-weight:700;font-size:13.5px}
@@ -477,7 +479,7 @@
     .oneclick:hover,.banner:hover,.quicklink:hover,.guide-card:hover{transform:translateY(-2px)}
     .plat:hover,.pillrow button:hover{border-color:#c9c9c4;color:var(--black)}
     .plat.on:hover,.pillrow button.on:hover{color:#fff}
-    .check:hover{border-color:var(--black)}
+    .check:hover::before{border-color:var(--black)}
     .album-head:hover .album-name{text-decoration:underline;text-underline-offset:3px}
     .foot-sns a:hover{transform:translateY(-2px)}
   }
