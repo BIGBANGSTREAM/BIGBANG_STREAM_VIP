@@ -927,7 +927,9 @@
     <div class="guide-grid" id="guideGridVote"></div>
 
     <div class="guide-card guide-wide">
-      <div class="guide-img">원문 이미지로 확인해 주세요</div>
+      <button type="button" class="guide-thumb" style="display:block;width:100%;border:none;padding:0;cursor:pointer" onclick="openGuide(GUIDES.findIndex(g=>g.sec==='vcoloring'))" aria-label="V컬러링 가이드 이미지 크게 보기">
+        <img id="vcoloringThumb" alt="V컬러링 안내" loading="lazy"><span class="guide-count">2장</span>
+      </button>
       <div class="guide-body">
         <div class="guide-name">V컬러링 안내</div>
         <div class="guide-desc">V컬러링 설정 안내와 신청 폼이에요</div>
@@ -1110,9 +1112,7 @@ const GUIDES = [
   {sec:'streaming',name:'유튜브 뮤비 스밍 가이드',desc:'기립 FILM 조회수 스트리밍 방법',imgs:['guide-youtube-mv-1','guide-youtube-mv-2'],url:'https://x.com/BIGBANG_STREAM/status/2125504000120484256'},
   {sec:'streaming',name:'뮤직웨이브 가이드',desc:'멜론 뮤직웨이브 입장 방법',imgs:['guide-musicwave'],url:'https://x.com/BIGBANG_STREAM/status/2121843468322644340'},
   {sec:'streaming',name:'플랫폼별 음원사용 가이드',desc:'쇼츠 · 릴스 · 틱톡 음원 사용',imgs:['guide-platform-shorts','guide-platform-reels','guide-platform-tiktok']},
-  {sec:'streaming',name:'지니 음악나누기',desc:'최신 링크 111~120 배포',imgs:['guide-genie-share'],url:'https://x.com/BIGBANG_STREAM/status/2134185353229787461'},
   {sec:'download',name:'멜론 다운로드 가이드',desc:'개별곡 다운로드 방법',imgs:['guide-melon-download'],url:'https://x.com/BIGBANG_STREAM/status/2123650042313482604'},
-  {sec:'streaming',name:'뮤직웨이브 바로 입장',desc:'빅뱅 총공팀 뮤직웨이브 링크',url:'https://kko.to/ThbTtFFPel'},
   {sec:'download',name:'카카오뮤직 탈퇴/다운 가이드',desc:'탈퇴 후 재가입 · 다운로드 안내',imgs:['guide-kakaomusic-1','guide-kakaomusic-2','guide-kakaomusic-3','guide-kakaomusic-4','guide-kakaomusic-5'],url:'https://x.com/BIGBANG_STREAM/status/2125545400258138403'},
   {sec:'download',name:'지니 아이디 기부 가이드',desc:'매월 계정 3개씩 기부하기',imgs:['guide-genie-donate-1','guide-genie-donate-2','guide-genie-donate-x']},
   {sec:'vote',name:'음방 재화모으기 가이드',desc:'음악방송 투표 재화 모으기',imgs:['guide-vote-resource']},
@@ -1122,6 +1122,7 @@ const GUIDES = [
   {sec:'vote',name:'아이돌챔프 재화 적립 가이드',desc:'타임챔심 · 루비챔심 적립',imgs:['guide-idolchamp-time','guide-idolchamp-ruby-1','guide-idolchamp-ruby-2']},
   {sec:'vote',name:'LiNC 인기가요 투표 가이드',desc:'사전 투표 · 재화 적립',imgs:['guide-linc-vote','guide-linc-resource']},
   {sec:'vote',name:'인기가요 음악방송 가이드',desc:'점수 구성과 투표 일정',imgs:['guide-inkigayo']},
+  {sec:'vcoloring',name:'V컬러링 안내',desc:'V컬러링 설정 안내와 신청 폼이에요',imgs:['guide-vcoloring-1','guide-vcoloring-2'],url:'https://x.com/BIGBANG_STREAM/status/2125890079902281773'},
 ];
 const NOTICES = [
   {date:'상시',title:'헬퍼 모집 안내',pin:true,url:'https://x.com/bigbang_stream/status/2134198425877152038'},
@@ -1815,22 +1816,41 @@ document.getElementById('albumSearch').addEventListener('input', e=>renderAlbums
 
 /* ---------- 가이드 ----------
    가이드 원문 이미지는 고화질을 위해 index.html에 인라인하지 않고
-   guide-data-1.js ~ guide-data-9.js (base64)에 나눠 담아,
-   가이드 탭을 처음 열 때만 불러온다. 로드 전/실패 시에는
-   covers/ 폴더의 같은 파일로 폴백한다. */
-const GUIDE_DATA_FILES = ['guide-data-1.js','guide-data-2.js','guide-data-3.js','guide-data-4.js','guide-data-5.js','guide-data-6.js','guide-data-7.js','guide-data-8.js','guide-data-9.js'];
+   guide-data-*.js (base64)에 나눠 담아, 가이드 탭을 처음 열 때만
+   불러온다. 배포본에는 covers/가 없으므로 로드 전에는 투명
+   플레이스홀더를 쓰고, 파일이 도착할 때마다 카드와 열린 모달을
+   갱신한다. (예전 covers/ 폴백은 엑박으로 고정되는 원인이었음)
+   guide-data를 재생성하면 GUIDE_DATA_VERSION을 꼭 올려야
+   브라우저 캐시에 남은 옛 파일과 섞이지 않는다. */
+const GUIDE_DATA_VERSION = '20261220-3';
+const GUIDE_DATA_FILES = ['guide-data-1.js','guide-data-2.js','guide-data-3.js','guide-data-4.js','guide-data-5.js','guide-data-6.js','guide-data-7.js','guide-data-8.js','guide-data-9.js','guide-data-10.js','guide-data-11.js','guide-data-12.js'];
+const GUIDE_PLACEHOLDER = 'data:image/gif;base64,R0lGODlhAQABAAAAACw=';
 let guideDataPromise = null;
+let openGuideIdx = null;
 function guideSrc(key){
-  return (window.GUIDE_IMAGES && window.GUIDE_IMAGES[key]) || ('covers/' + key + '.jpg');
+  return (window.GUIDE_IMAGES && window.GUIDE_IMAGES[key]) || GUIDE_PLACEHOLDER;
+}
+function refreshGuideModal(){
+  if(openGuideIdx===null) return;
+  const g=GUIDES[openGuideIdx];
+  const box=document.getElementById('guideModalImgs');
+  if(!box || !g.imgs) return;
+  const imgs=box.querySelectorAll('img');
+  g.imgs.forEach((key,n)=>{
+    const src=guideSrc(key);
+    if(imgs[n] && src!==GUIDE_PLACEHOLDER && imgs[n].src!==src) imgs[n].src=src;
+  });
 }
 function loadGuideData(){
-  if(window.GUIDE_IMAGES && Object.keys(window.GUIDE_IMAGES).length >= 26) return Promise.resolve();
+  if(window.GUIDE_IMAGES && Object.keys(window.GUIDE_IMAGES).length >= 27) return Promise.resolve();
   if(guideDataPromise) return guideDataPromise;
   guideDataPromise = Promise.all(GUIDE_DATA_FILES.map(src => new Promise(resolve => {
     const el = document.createElement('script');
-    el.src = src; el.onload = resolve; el.onerror = resolve;
+    el.src = src + '?v=' + GUIDE_DATA_VERSION;
+    el.onload = () => { renderGuides(); refreshGuideModal(); resolve(); };
+    el.onerror = resolve;
     document.head.appendChild(el);
-  }))).then(() => renderGuides());
+  }))).then(() => { renderGuides(); refreshGuideModal(); });
   return guideDataPromise;
 }
 function guideCard(g,i){
@@ -1848,9 +1868,12 @@ function renderGuides(){
     const el=document.getElementById('guideGrid'+sec[0].toUpperCase()+sec.slice(1));
     el.innerHTML = GUIDES.map((g,i)=>g.sec===sec?guideCard(g,i):'').join('');
   });
+  const vt=document.getElementById('vcoloringThumb');
+  if(vt) vt.src=guideSrc('guide-vcoloring-1');
 }
 renderGuides();
 function openGuide(i){
+  openGuideIdx=i;
   loadGuideData();
   const g=GUIDES[i];
   document.getElementById('guideModalTitle').textContent=g.name;
@@ -1861,6 +1884,7 @@ function openGuide(i){
   document.body.style.overflow='hidden';
 }
 function closeGuide(){
+  openGuideIdx=null;
   document.getElementById('guideModal').classList.remove('on');
   document.body.style.overflow='';
 }
