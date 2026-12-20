@@ -193,6 +193,9 @@
     .together-card .fund-gauge i,.together-card .helper-gauge i,
     .together-card .fund-gauge i::after,.together-card .helper-gauge i::after{animation:none}}
   .together-spacer{height:8px;margin:12px 0}
+  .together-card .genie-count{font-size:17px;white-space:nowrap}
+  .genie-count span{font-size:11.5px;font-weight:800;color:var(--faint)}
+  .together-card .genie-gauge i{width:25.4%}
   .together-card-desc{margin:-2px 0 10px;font-size:11.5px;line-height:1.5;color:var(--sub);word-break:keep-all}
   .helper-banner .together-card-desc{color:#c9c9c4}
   .together-card .fund-btn{box-shadow:0 8px 16px -10px rgba(17,17,17,.7)}
@@ -681,11 +684,12 @@
     <div class="card fund-card together-card" style="margin-top:0">
       <div class="fund-head together-head">
         <div class="together-title"><span class="together-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="15.5" r="4.5"/><path d="M11.3 12.2 20 3.5"/><path d="M16.2 7.3l2.8 2.8"/><path d="M13.6 9.9l2.2 2.2"/></svg></span><div class="t">지니 아이디 기부</div></div>
+        <div class="fund-pct genie-count">762 <span>/ 3,000개</span></div>
       </div>
-      <div class="together-spacer" aria-hidden="true"></div>
+      <div class="fund-gauge genie-gauge together-middle" role="progressbar" aria-label="지니 아이디 수집 현황" aria-valuenow="762" aria-valuemin="0" aria-valuemax="3000" aria-valuetext="목표 3,000개 중 762개, 25.4%"><i></i></div>
       <p class="together-card-desc">매월 지니계정 생성하여 3개씩 기부하기</p>
       <div class="fund-actions together-actions">
-        <span class="fund-date together-date" aria-hidden="true"></span>
+        <span class="fund-date together-date">2026.12.20 기준</span>
         <button class="fund-btn" id="genieBtn" type="button" aria-expanded="false" aria-controls="genieOptions">기부하기</button>
       </div>
       <div class="fund-options" id="genieOptions">
