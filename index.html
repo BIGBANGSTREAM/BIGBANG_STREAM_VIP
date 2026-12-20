@@ -147,6 +147,16 @@
   .helper-options .fund-opt{border-bottom-color:rgba(255,255,255,.14);color:#fff}
   .helper-options .fo-d{color:#c9c9c4}
   .helper-options .fo-act{background:rgba(255,255,255,.16);color:#fff}
+  /* 함께해요 세 카드 사이즈 통일 (닫힌 상태 기준) */
+  .together-card{padding:18px}
+  .together-card.helper-banner{border:1px solid var(--black)}
+  .together-card .together-head{min-height:33px;align-items:center}
+  .together-card .together-head .t,.together-card .together-head .b-t{font-size:14.5px;font-weight:800;line-height:1.5}
+  .together-card .fund-gauge,.together-card .helper-gauge{margin:14px 0}
+  .together-desc{height:10px;display:flex;align-items:center;margin:14px 0;font-size:12px;color:var(--sub);line-height:1;white-space:nowrap}
+  .together-card .together-actions{min-height:40px;margin-top:0}
+  .together-card .together-date{font-size:11.5px;font-weight:600;line-height:1.5;margin-top:0}
+  .together-card .fund-btn,.together-card.helper-banner .b-btn{width:96px;min-width:96px;height:40px}
   /* 투표 */
   .vote-card{display:flex;gap:14px;align-items:center}
   .dday{flex:none;width:58px;height:58px;border-radius:16px;background:var(--yellow-soft);
@@ -572,14 +582,14 @@
     <div id="homeVotes"></div>
 
     <h2 class="sec">함께해요</h2>
-    <div class="card fund-card">
-      <div class="fund-head">
+    <div class="card fund-card together-card">
+      <div class="fund-head together-head">
         <div class="t">모금 달성률</div>
         <div class="fund-pct">14%</div>
       </div>
-      <div class="fund-gauge" role="progressbar" aria-label="모금 달성률" aria-valuenow="14" aria-valuemin="0" aria-valuemax="100"><i></i></div>
-      <div class="fund-actions">
-        <span class="fund-date" style="margin-top:0">2026.12.20 기준</span>
+      <div class="fund-gauge together-middle" role="progressbar" aria-label="모금 달성률" aria-valuenow="14" aria-valuemin="0" aria-valuemax="100"><i></i></div>
+      <div class="fund-actions together-actions">
+        <span class="fund-date together-date">2026.12.20 기준</span>
         <button class="fund-btn" id="fundBtn" aria-expanded="false">모금하기</button>
       </div>
       <div class="fund-options" id="fundOptions">
@@ -597,14 +607,14 @@
         </button>
       </div>
     </div>
-    <div class="banner helper-banner">
-      <div class="helper-head">
+    <div class="banner helper-banner together-card">
+      <div class="helper-head together-head">
         <div class="b-t">헬퍼 모집률</div>
         <div class="helper-pct">62%</div>
       </div>
-      <div class="helper-gauge" role="progressbar" aria-label="헬퍼 모집률" aria-valuenow="62" aria-valuemin="0" aria-valuemax="100"><i></i></div>
-      <div class="helper-meta">
-        <span class="helper-date">2026.12.20 기준</span>
+      <div class="helper-gauge together-middle" role="progressbar" aria-label="헬퍼 모집률" aria-valuenow="62" aria-valuemin="0" aria-valuemax="100"><i></i></div>
+      <div class="helper-meta together-actions">
+        <span class="helper-date together-date">2026.12.20 기준</span>
         <button class="b-btn" id="helperBtn" aria-expanded="false">지원하기</button>
       </div>
       <div class="helper-options" id="helperOptions">
@@ -618,12 +628,13 @@
         </a>
       </div>
     </div>
-    <div class="card fund-card" style="margin-top:10px">
-      <div class="fund-head">
+    <div class="card fund-card together-card" style="margin-top:10px">
+      <div class="fund-head together-head">
         <div class="t">지니 아이디 기부</div>
       </div>
-      <div class="fund-actions">
-        <span class="fund-date" style="margin-top:0">안 쓰는 지니 계정 기부하기</span>
+      <div class="together-desc">안 쓰는 지니 계정 기부하기</div>
+      <div class="fund-actions together-actions">
+        <span class="fund-date together-date" aria-hidden="true"></span>
         <a class="fund-btn" href="https://docs.google.com/forms/d/e/1FAIpQLSfHlZim2J8WcZP2xrZmEiJwKydmhodQJ-JxV4Bce43TtQhpnA/viewform" target="_blank" rel="noopener">기부하기</a>
       </div>
     </div>
