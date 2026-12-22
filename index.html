@@ -1126,6 +1126,7 @@ const TODOS = [
   {id:'artist-record', name:'2026 ARTIST RECORD 참여하기', desc:'멜론 레코드 카드 X 공유 · ~2027.01.08', url:'https://kko.to/j3SlD-4d06', deadline:'2027-01-08T23:59:00+09:00'},
 ];
 const VOTES = [
+  {name:'2026년 VIP 선정 최고의 빅뱅곡', target:'💙 BiiiG vs ❤️ 기립 (GiiiRIP)', deadline:'2026-12-31T23:59:59+09:00', app:'모금투표 5,000원부터 · 입금자명 곡명', todo:'결과 1월 1일 공개 · 모금액은 BIGBANG 총공에 사용', icon:'vs', btn:'계좌 복사', copyAccount:true},
   {name:'한터뮤직어워즈 1라운드', target:'BIGBANG', deadline:'2026-12-30T23:59:00+09:00', app:'Whosfan · Mnet Plus · coogoong', todo:'투표 재화 모으기', url:'https://www.hanteonews.com/ko/article/94293', icon:'hanteo', btn:'공식 안내'},
   {name:'한터뮤직어워즈 2라운드', target:'BIGBANG', start:'2026-12-31T11:00:00+09:00', deadline:'2027-01-14T23:59:00+09:00', app:'Whosfan · Mnet Plus · coogoong', todo:'재화 아껴두기', url:'https://www.hanteonews.com/ko/article/94293', icon:'hanteo', btn:'공식 안내'},
 ];
@@ -1343,6 +1344,12 @@ setInterval(renderTodos, 60000);
 
 /* ---------- 투표 ---------- */
 function voteIcon(icon){
+  if(icon==='vs'){
+    return `<svg viewBox="0 0 54 54" role="img" aria-label="BiiiG 대 기립 모금투표">
+      <rect width="27" height="54" fill="#1971c2"/><rect x="27" width="27" height="54" fill="#e03131"/>
+      <text x="27" y="33" text-anchor="middle" font-family="Arial,sans-serif" font-size="15" font-weight="900" fill="#fff">VS</text>
+    </svg>`;
+  }
   if(icon==='melon'){
     return `<svg viewBox="0 0 54 54" role="img" aria-label="멜론">
       <rect width="54" height="54" fill="#00cd3c"/>
@@ -1380,7 +1387,7 @@ function voteCard(v){
       <div class="vote-meta"><span class="vote-target">${v.target}</span><span class="vote-apps">${v.app}</span></div>
       <div class="vote-count">${remain}${remain?' · ':''}${v.todo}</div>
     </div>
-    ${ended?'':`<a class="go" href="${v.url}" target="_blank" rel="noopener">${v.btn||'투표하기'}</a>`}
+    ${ended?'':(v.copyAccount?`<button type="button" class="go copy-account-btn" style="border:none;font-family:inherit;cursor:pointer">${v.btn||'계좌 복사'}</button>`:`<a class="go" href="${v.url}" target="_blank" rel="noopener">${v.btn||'투표하기'}</a>`)}
   </div>`;
 }
 function renderVotes(){
@@ -2174,6 +2181,23 @@ setInterval(()=>{ if(document.getElementById('sub-predict')?.style.display!=="no
     }
     if(act){ act.textContent='복사 완료'; act.classList.add('done');
       setTimeout(()=>{ act.textContent='복사'; act.classList.remove('done'); },2000); }
+  });
+  /* 모금투표 카드: 홈 모금 카드에 이미 있는 계좌를 그대로 복사 */
+  document.addEventListener('click',async(e)=>{
+    const b=e.target.closest('.copy-account-btn'); if(!b) return;
+    const src=document.querySelector('#fundCopy .fo-d');
+    const num=src ? (src.textContent.match(/[\d-]{8,}/)||[])[0] : '';
+    if(!num) return;
+    try{ await navigator.clipboard.writeText(num); }
+    catch(_){
+      const ta=document.createElement('textarea'); ta.value=num;
+      ta.style.position='fixed'; ta.style.opacity='0';
+      document.body.appendChild(ta); ta.select();
+      try{ document.execCommand('copy'); }catch(__){}
+      ta.remove();
+    }
+    const prev=b.textContent; b.textContent='복사 완료';
+    setTimeout(()=>{ b.textContent=prev; },2000);
   });
 })();
 
