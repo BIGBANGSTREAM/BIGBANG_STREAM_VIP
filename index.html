@@ -315,13 +315,6 @@
   .graph-box .summary{gap:10px;margin:14px 0 18px}
   .graph-box .summary .box{padding:14px 16px}
   .graph-box #trendGraph{padding:6px 0 2px}
-  /* 추이 히트맵 스트립 (이세계차트식 한눈 보기, 순위 구간별 농도) */
-  .heat{margin-top:14px}
-  .heat-row{display:flex;align-items:center;gap:8px;margin-top:6px}
-  .heat-name{flex:none;width:38px;font-size:11px;font-weight:800;color:var(--sub)}
-  .heat-cells{display:flex;gap:2px;flex:1}
-  .heat-cell{flex:1;height:14px;border-radius:3px;background:#efefec}
-  .heat-cap{font-size:10.5px;color:var(--faint);font-weight:600;margin-top:6px}
   .todo-note{font-size:11.5px;color:var(--faint);font-weight:600;margin-top:10px}
   .todo-note.done{color:var(--black);font-weight:800}
   .foot-share{margin-top:18px;border:1px solid #e2e2de;background:#fff;border-radius:999px;padding:9px 16px;font:inherit;font-size:12.5px;font-weight:800;color:#3d3d3a;cursor:pointer}
@@ -949,7 +942,6 @@
         </div>
         <div class="summary" id="trendSummary"></div>
         <div id="trendGraph"><p class="basis">불러오는 중…</p></div>
-        <div id="trendHeat"></div>
         <div id="trendTable"></div>
         <p class="basis" id="trendNote">출처: 가이섬 추이 자료 · 확인 안 되는 시간대는 비워 둬요.</p>
       </div>
@@ -1640,7 +1632,7 @@ function buildTrendButtons(){
   }));
 }
 /* 선 그래프: 작은 순위 알약을 겹치지 않는 지점에만 표시 (변화 지점·최신 우선) */
-function lineChart(series, invert, isCount){
+function lineChart(series, invert, isCount, opts){
   const W=640,H=350,PL=48,PR=20,PT=28,PB=40;
   const all=series.flatMap(s=>s.points.map(p=>p[1])).filter(v=>v!=null);
   if(!all.length) return '<p class="basis">확인 중</p>';
@@ -1659,6 +1651,23 @@ function lineChart(series, invert, isCount){
     const label=isCount?(v>=10000?+(v/10000).toFixed(1)+'만':Math.round(v).toLocaleString()):Math.round(v)+'위';
     svg+='<line x1="'+PL+'" x2="'+(W-PR)+'" y1="'+y(v).toFixed(1)+'" y2="'+y(v).toFixed(1)+'" stroke="#ececea" stroke-dasharray="3 4"/>'
         +'<text x="'+(PL-6)+'" y="'+(y(v)+3.5).toFixed(1)+'" font-size="12" fill="#76766f" text-anchor="end">'+label+'</text>';
+  }
+  /* 프리징 음영: 01시 지점부터 순위가 다시 나오는 지점 직전까지 (새벽 구간 압축 방지) */
+  if(opts&&opts.freeze){
+    const labels=series.reduce((a,s)=>s.points.length>a.length?s.points:a,[]);
+    const i01=labels.findIndex(p=>p[0]==="01시");
+    if(i01>=0){
+      let iResume=labels.length;
+      for(let i=i01+1;i<labels.length;i++){
+        if(series.some(s=>s.points[i]&&s.points[i][1]!=null)){ iResume=i; break; }
+      }
+      const stepX=n>1?(W-PL-PR)/(n-1):0;
+      const fx1=Math.max(PL,x(i01)-stepX/2), fx2=Math.min(W-PR,x(Math.min(iResume,n-1))-stepX/2);
+      if(fx2>fx1){
+        svg+='<rect x="'+fx1.toFixed(1)+'" y="'+PT+'" width="'+(fx2-fx1).toFixed(1)+'" height="'+(H-PT-PB)+'" fill="#f1f1ee"/>'
+            +'<text x="'+((fx1+fx2)/2).toFixed(1)+'" y="'+(PT+14)+'" font-size="11" font-weight="700" fill="#76766f" text-anchor="middle">프리징</text>';
+      }
+    }
   }
   /* 알약 후보 수집: 최신 > 최고/최저 > 처음 > 순위 변화 큰 지점 순으로 우선 */
   const candidates=[];
@@ -1839,14 +1848,30 @@ function globalkTableHtml(rows,head){
   }
   return '<div class="scrollbox"><table><thead><tr><th>'+head+'</th><th class="r">BIGBANG 아티스트 순위</th></tr></thead><tbody>'+body.join("")+"</tbody></table></div>";
 }
-function heatmapHtml(rows){ /* rows: [이름, 색, points] — 순위 구간 농도 스트립 */
-  const cellBg=(v,color)=> v==null ? '#efefec'
-    : color + (v<=10?'':v<=20?'cc':v<=50?'80':v<=100?'4d':'2e');
-  const body=rows.filter(r=>r[2].length>=4).map(r=>
-    '<div class="heat-row"><span class="heat-name">'+r[0]+'</span><div class="heat-cells">'
-    + r[2].map(pt=>'<span class="heat-cell" style="background:'+cellBg(pt[1],r[1])+'" title="'+pt[0]+' '+(pt[1]==null?'차트아웃':pt[1]+'위')+'"></span>').join('')
-    + '</div></div>').join('');
-  return body ? '<div class="heat">'+body+'<div class="heat-cap">진할수록 높은 순위예요 (10위권 가장 진하게)</div></div>' : '';
+/* 시간별 추이: 프리징으로 빠진 새벽 시간을 빈 지점으로 채워 실제 시간 간격대로 펴기 */
+function expandHourly(points){
+  const out=[];
+  const toTime=p=>{
+    const m=String(p[0]).match(/^(\d{1,2})시$/);
+    if(!m||!p[2]) return null;
+    const t=new Date(p[2]+"T"+m[1].padStart(2,"0")+":00:00");
+    return isNaN(t)?null:t;
+  };
+  points.forEach(p=>{
+    const t=toTime(p), prev=out.length?toTime(out[out.length-1]):null;
+    if(t&&prev){
+      const gapH=Math.round((t-prev)/3600000);
+      if(gapH>1&&gapH<=12){
+        for(let h=1;h<gapH;h++){
+          const ft=new Date(prev.getTime()+h*3600000);
+          out.push([String(ft.getHours()).padStart(2,"0")+"시",null,
+            ft.getFullYear()+"-"+String(ft.getMonth()+1).padStart(2,"0")+"-"+String(ft.getDate()).padStart(2,"0")]);
+        }
+      }
+    }
+    out.push(p);
+  });
+  return out;
 }
 function renderTrend(){
   const title=document.getElementById("trendTitle"), period=document.getElementById("trendPeriod");
@@ -1854,11 +1879,10 @@ function renderTrend(){
         summary=document.getElementById("trendSummary"), tableBox=document.getElementById("trendTable");
   title.textContent=chartLabel(selType)+" 추이";
   note.textContent="출처: 가이섬 추이 자료 · 확인 안 되는 시간대는 비워 둬요.";
-  const draw=(gPts,bPts,invert,isCount,tableHtml,emptyText)=>{
-    const series=[{color:"#e03131",points:gPts},{color:"#1971c2",points:bPts}];
+  const draw=(gPts,bPts,invert,isCount,tableHtml,emptyText,graphOpts)=>{
+    const series=[{color:"#e03131",points:(graphOpts&&graphOpts.gGraph)||gPts},{color:"#1971c2",points:(graphOpts&&graphOpts.bGraph)||bPts}];
     summary.innerHTML=summaryBox("기립 (GiiiRIP)","#e03131",gPts,isCount,emptyText)+summaryBox("BiiiG","#1971c2",bPts,isCount,emptyText);
-    graph.innerHTML=lineChart(series,invert,isCount);
-    document.getElementById("trendHeat").innerHTML=isCount?'':heatmapHtml([["기립","#e03131",gPts],["BiiiG","#1971c2",bPts]]);
+    graph.innerHTML=lineChart(series,invert,isCount,graphOpts);
     tableBox.innerHTML=tableHtml||trendTableHtml(gPts,bPts,isCount);
   };
   const legend=document.getElementById("trendLegend");
@@ -1879,7 +1903,6 @@ function renderTrend(){
     summary.innerHTML=summaryBox("BIGBANG","#111",pts,false)
       +'<div class="box"><div class="name"><span class="bar" style="background:#111"></span>기록</div><div class="detail">'+conf.info+'<br>멜론·TME·LINE MUSIC 통합</div></div>';
     graph.innerHTML=lineChart([{color:"#111",points:pts}],true,false);
-    document.getElementById("trendHeat").innerHTML=heatmapHtml([["BIGBANG","#111111",pts]]);
     tableBox.innerHTML=globalkTableHtml(conf.rows,conf.head);
     note.textContent=conf.note;
     return;
@@ -1923,7 +1946,14 @@ function renderTrend(){
   period.textContent=c&&c.hourly?"최근 24시간":"최근 7일";
   const d=trendData[selType];
   if(!d){ summary.innerHTML=""; tableBox.innerHTML=""; graph.innerHTML='<p class="basis">불러오는 중…</p>'; return; }
-  draw(d.series[0].points, d.series[1].points, true, false);
+  if(selType==="melonTop"||selType==="melonHot"){
+    /* 멜론 프리징(새벽) 구간은 순위가 비어 있어 시간축을 펴고 음영으로 표시 */
+    draw(d.series[0].points, d.series[1].points, true, false, null, null,
+      {freeze:true, gGraph:expandHourly(d.series[0].points), bGraph:expandHourly(d.series[1].points)});
+    note.textContent="출처: 가이섬 추이 자료 · 음영 구간은 멜론 프리징 시간이라 순위가 비어 있어요.";
+  }else{
+    draw(d.series[0].points, d.series[1].points, true, false);
+  }
 }
 async function loadTrends(){
   for(const c of CHART_DEFS){
