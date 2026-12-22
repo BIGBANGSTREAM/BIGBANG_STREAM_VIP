@@ -1705,7 +1705,8 @@ function lineChart(series, invert, isCount, opts){
       if(n>14 && !changed && k!==0 && k!==idx.length-1) return;
       let prio=changed?Math.min(40,Math.abs(v-prev)*2):10;
       if(k===0) prio=Math.max(prio,55);
-      if(v===best||v===worst) prio=Math.max(prio,70);
+      if(v===best) prio=Math.max(prio,85);
+      else if(v===worst) prio=Math.max(prio,65);
       if(k===idx.length-1) prio=100;
       const label=isCount?(v>=10000?(v/10000).toFixed(1)+'만':v.toLocaleString()):String(v);
       const w=Math.max(24,String(label).length*6.8+12);
