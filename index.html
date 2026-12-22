@@ -397,6 +397,8 @@
   .chip.on{background:var(--black);border:1px solid var(--black);color:#fff;box-shadow:0 8px 18px -10px rgba(0,0,0,.5)}
   .chip.on .m{color:#c9c9c4}
   .chip.on .v{color:#fff;font-size:15px;font-weight:900}
+  .pred-history{font-size:11.5px;color:var(--sub);margin-top:10px;line-height:1.6}
+  .pred-history b{color:var(--black)}
   /* 기록 */
   .album{display:flex;gap:14px;align-items:center}
   .album-art{width:72px;height:72px;flex:none;border-radius:13px;background:var(--black);color:#fff;
@@ -1984,8 +1986,11 @@ buildTrendButtons(); renderTrend(); loadTrends();
    m2.melon.com chartReport.json은 Origin을 반사하는 CORS 헤더를 줘서
    GitHub Pages에서도 브라우저 직접 fetch가 된다(2026-12-20 확인).
    지금 듣는 사람 수는 10분마다, 다음 정시 예측 순위는 매시 30분부터
-   10분마다 갱신된다. 30/40/50분 예측값은 이 브라우저 localStorage에
-   시간대별로 모아 칩으로 보여준다(방문 중에 본 값만 쌓임). */
+   10분마다 갱신된다. API는 현재 예측값 하나만 주므로, 30/40/50분
+   예측값은 사이트가 열려 있는 동안(어느 탭이든) 10분 경계마다 자동
+   수집해 이 브라우저 localStorage에 시간대별로 기록한다. 지난 시간대
+   기록도 지우지 않고 카드 아래에 남긴다(최근 48시간분 보관).
+   사이트를 닫아 둔 시간대의 값은 소급해 채울 수 없다. */
 const PREDICT_SONGS=[
   {key:"giiirip",name:"기립 (GiiiRIP)",color:"#e03131",songId:"604028779",keyword:"기립"},
   {key:"biiig",name:"BiiiG",color:"#1971c2",songId:"602839323",keyword:"BiiiG"}
@@ -2010,17 +2015,55 @@ async function fetchPredictSong(s){
     yesterdayRank:predNum(r.YESTERCHARTINFO?.TITLE?.VALUE)
   };
 }
-function predChips(p){
-  /* 이번 시간대 30/40/50분 예측을 localStorage에 누적 */
-  const now=new Date();
-  const hourKey=now.getFullYear()+"-"+(now.getMonth()+1)+"-"+now.getDate()+"-"+now.getHours();
+const PRED_STORE_KEY="bb-predict-history";
+function predHourKey(d){ return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate()+"-"+d.getHours(); }
+function predStoreLoad(){
   let store={};
-  try{ store=JSON.parse(localStorage.getItem("bb-predict-chips")||"{}"); }catch(e){}
-  if(store.hour!==hourKey) store={hour:hourKey};
-  const minute=parseInt((p.recent.split(":")[1]||"0"),10);
-  if(p.predict!=null&&minute>=30) (store[p.key]=store[p.key]||{})[Math.floor(minute/10)*10]=p.predict;
-  try{ localStorage.setItem("bb-predict-chips",JSON.stringify(store)); }catch(e){}
-  const mine=store[p.key]||{};
+  try{ store=JSON.parse(localStorage.getItem(PRED_STORE_KEY)||"{}"); }catch(e){}
+  if(!store||typeof store!=="object"||Array.isArray(store)) store={};
+  /* 구버전(bb-predict-chips: 한 시간대만 보관) 기록 이전 */
+  try{
+    const old=JSON.parse(localStorage.getItem("bb-predict-chips")||"null");
+    if(old&&old.hour){
+      const slot=store[old.hour]=store[old.hour]||{};
+      PREDICT_SONGS.forEach(s=>{ if(old[s.key]) slot[s.key]={...old[s.key],...(slot[s.key]||{})}; });
+      localStorage.removeItem("bb-predict-chips");
+    }
+  }catch(e){}
+  return store;
+}
+function predStoreSave(store){
+  /* 최근 48시간분만 보관 */
+  const cutoff=Date.now()-48*3600*1000;
+  Object.keys(store).forEach(k=>{
+    const m=k.match(/^(\d+)-(\d+)-(\d+)-(\d+)$/);
+    if(!m||new Date(+m[1],+m[2]-1,+m[3],+m[4]).getTime()<cutoff) delete store[k];
+  });
+  try{ localStorage.setItem(PRED_STORE_KEY,JSON.stringify(store)); }catch(e){}
+}
+/* RECENTTIME("13:50")이 가리키는 실제 날짜·시간. 정각 직후엔 지난 시간대
+   데이터가 오므로, 현재 시각이 아니라 RECENTTIME 기준으로 기록한다. */
+function predRecentDate(p){
+  const m=String(p.recent||"").match(/(\d{1,2}):(\d{2})/);
+  if(!m) return null;
+  const now=new Date();
+  const d=new Date(now.getFullYear(),now.getMonth(),now.getDate(),+m[1],+m[2]);
+  if(d.getTime()>now.getTime()+5*60000) d.setDate(d.getDate()-1);
+  return d;
+}
+function predRecord(p){
+  const d=predRecentDate(p);
+  if(!d||p.predict==null||d.getMinutes()<30) return;
+  const store=predStoreLoad();
+  const slot=store[predHourKey(d)]=store[predHourKey(d)]||{};
+  (slot[p.key]=slot[p.key]||{})[Math.floor(d.getMinutes()/10)*10]=p.predict;
+  predStoreSave(store);
+}
+function predChips(p){
+  const store=predStoreLoad();
+  const now=new Date();
+  const mine=(store[predHourKey(now)]||{})[p.key]||{};
+  const minute=now.getMinutes();
   return [0,10,20,30,40,50].map(min=>{
     if(min<30) return `<div class="chip"><div class="m">${min}분</div><div class="v">-</div></div>`;
     if(mine[min]!=null) return `<div class="chip on"><div class="m">${min}분 예측</div><div class="v">${mine[min]}위</div></div>`;
@@ -2028,7 +2071,22 @@ function predChips(p){
     return `<div class="chip ready"><div class="m">${min}분</div><div class="v">${passed?"-":"예정"}</div></div>`;
   }).join('');
 }
+/* 지난 시간대 30/40/50분 기록 (시간이 바뀌어도 남음) */
+function predHistory(p){
+  const store=predStoreLoad();
+  const now=new Date();
+  const lines=[];
+  for(let back=1;back<=3&&lines.length<2;back++){
+    const d=new Date(now.getTime()-back*3600*1000);
+    const rec=(store[predHourKey(d)]||{})[p.key];
+    if(!rec) continue;
+    const parts=[30,40,50].filter(min=>rec[min]!=null).map(min=>min+"분 "+rec[min]+"위");
+    if(parts.length) lines.push(`<b>${(d.getHours()+1)%24}시 예측 기록</b> ${parts.join(" · ")}`);
+  }
+  return lines.length?`<div class="pred-history">${lines.join("<br>")}</div>`:"";
+}
 function predictCard(p){
+  predRecord(p);
   const nextHour=((new Date().getHours()+1)%24)+"시";
   const diff=(p.rank!=null&&p.predict!=null)?p.rank-p.predict:null;
   const diffHtml=diff==null?"30분부터 나와요":diff>0?'<span class="up">▲'+diff+'</span>':diff<0?'<span class="down">▼'+(-diff)+'</span>':'<span class="flat">-</span>';
@@ -2045,7 +2103,8 @@ function predictCard(p){
     </div>
     <div style="font-weight:800;font-size:13px;margin-top:20px">${nextHour} 순위 예측 <span style="color:var(--faint);font-weight:600;font-size:11.5px">30분부터 순위가 나와요</span></div>
     <div class="chiprow">${predChips(p)}</div>
-    <div class="pred-note"><span>예측 순위는 멜론 차트 리포트 기준이에요. 정시에 가까울수록 정확해져요.</span></div>
+    ${predHistory(p)}
+    <div class="pred-note"><span>예측 순위는 멜론 차트 리포트 기준이에요. 정시에 가까울수록 정확해져요. 30·40·50분 예측은 사이트가 열려 있는 동안 자동으로 기록돼요.</span></div>
     <div class="legend" style="margin-top:18px"><span><i style="background:${p.color}"></i>최근 순위 변화</span><span style="color:var(--faint)">매시 정각 갱신</span></div>
     ${graph}
   </div>`;
@@ -2060,6 +2119,14 @@ async function loadPredict(){
   box.innerHTML=ok.map(predictCard).join('');
 }
 loadPredict();
+/* 어느 탭에 있어도 10분 경계 직후(:30·:40·:50 포함) 자동 수집해
+   30/40/50분 예측 기록이 비지 않게 한다 */
+(function predAutoCollect(){
+  const now=new Date();
+  const next=new Date(now.getTime());
+  next.setMinutes(Math.floor(now.getMinutes()/10)*10+10,20,0);
+  setTimeout(()=>{ loadPredict(); predAutoCollect(); },Math.max(1000,next.getTime()-now.getTime()));
+})();
 setInterval(()=>{ if(document.getElementById('sub-predict')?.style.display!=="none") loadPredict(); },120000);
 
 /* ---------- 모금하기 · 헬퍼 지원하기 · 지니 아이디 기부 ---------- */
